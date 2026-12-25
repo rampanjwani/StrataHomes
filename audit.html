@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Phase 1 Raw Audit — American House (AleixoAlonso)</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; font-family: system-ui, sans-serif; background: #e8edf2; color: #1e201d; }
+      #canvas-host { position: fixed; inset: 0; }
+      #hud {
+        position: fixed; top: 14px; left: 14px; width: 320px; max-height: calc(100vh - 28px);
+        overflow-y: auto; background: rgba(250, 248, 242, 0.92); backdrop-filter: blur(10px);
+        border: 1px solid rgba(30,32,29,0.14); border-radius: 14px; padding: 14px; font-size: 12px;
+      }
+      #hud h1 { margin: 0 0 6px; font-size: 15px; }
+      #hud p { margin: 0 0 8px; line-height: 1.4; color: #4d5047; }
+      .btns { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+      button {
+        font: inherit; font-size: 11px; font-weight: 600; padding: 6px 10px; border-radius: 999px;
+        border: 1px solid rgba(30,32,29,0.18); background: #fff; cursor: pointer;
+      }
+      button.primary { background: #2f3b31; color: #f6f4ed; border-color: #2f3b31; }
+      #stats { font-family: ui-monospace, monospace; font-size: 11px; white-space: pre-wrap; background: #f0ece1; padding: 8px; border-radius: 8px; }
+    </style>
+  </head>
+  <body>
+    <div id="canvas-host"></div>
+    <aside id="hud">
+      <h1>Phase 1 Raw GLB Audit</h1>
+      <p><strong>American House</strong> by AleixoAlonso · CC-BY-4.0<br/>Drag to orbit · Scroll to zoom · Right-drag to pan</p>
+      <div class="btns">
+        <button class="primary" id="v-front">Front 3/4</button>
+        <button id="v-rear">Rear 3/4</button>
+        <button id="v-top">Top Plan</button>
+        <button id="v-low">Low Side</button>
+        <button id="toggle-wall">Toggle Cladding</button>
+        <button id="toggle-glass">Toggle Glass</button>
+        <a href="./" style="margin-left:auto;align-self:center;font-weight:600;color:#2f3b31;">← Main site</a>
+      </div>
+      <a href="./audit.html">Staged</a> · <a href="?original">Original scene</a> · <a href="./">Tour</a><p>American House by AleixoAlonso · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="./notices.txt">Source and changes</a></p><div id="stats">Loading American House…</div>
+    </aside>
+    <script type="module" src="/src/audit.ts"></script>
+  </body>
+</html>

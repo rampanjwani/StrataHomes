@@ -1,0 +1,718 @@
+{
+  "modern-modular-house-15": {
+    "meshes": 566,
+    "triangles": 24115272,
+    "materials": 63,
+    "images": 74,
+    "lights": [
+      {
+        "name": "Ceiling led bar.068",
+        "type": "POINT",
+        "energy": 4.875,
+        "color": [
+          1,
+          0.316,
+          0.1
+        ]
+      },
+      {
+        "name": "Hanging lamp.151",
+        "type": "SPOT",
+        "energy": 30,
+        "color": [
+          0,
+          0.231,
+          1
+        ]
+      },
+      {
+        "name": "Hanging lamp.152",
+        "type": "SPOT",
+        "energy": 30,
+        "color": [
+          0,
+          0.231,
+          1
+        ]
+      },
+      {
+        "name": "Hanging lamp.449",
+        "type": "SPOT",
+        "energy": 30,
+        "color": [
+          0,
+          0.231,
+          1
+        ]
+      },
+      {
+        "name": "Hanging lamp.450",
+        "type": "SPOT",
+        "energy": 30,
+        "color": [
+          0,
+          0.231,
+          1
+        ]
+      },
+      {
+        "name": "Rail spot lamp.369",
+        "type": "SPOT",
+        "energy": 15,
+        "color": [
+          1,
+          0.43,
+          0.25
+        ]
+      },
+      {
+        "name": "Rail spot lamp.370",
+        "type": "SPOT",
+        "energy": 15,
+        "color": [
+          1,
+          0.43,
+          0.25
+        ]
+      },
+      {
+        "name": "Rail spot lamp.371",
+        "type": "SPOT",
+        "energy": 15,
+        "color": [
+          1,
+          0.43,
+          0.25
+        ]
+      },
+      {
+        "name": "Rail spot lamp.372",
+        "type": "SPOT",
+        "energy": 15,
+        "color": [
+          1,
+          0.43,
+          0.25
+        ]
+      },
+      {
+        "name": "Rail spot lamp.373",
+        "type": "SPOT",
+        "energy": 15,
+        "color": [
+          1,
+          0.43,
+          0.25
+        ]
+      },
+      {
+        "name": "Rail spot lamp.374",
+        "type": "SPOT",
+        "energy": 15,
+        "color": [
+          1,
+          0.43,
+          0.25
+        ]
+      },
+      {
+        "name": "Rail spot lamp.375",
+        "type": "SPOT",
+        "energy": 15,
+        "color": [
+          1,
+          0.43,
+          0.25
+        ]
+      },
+      {
+        "name": "Small standing lamp.1606",
+        "type": "POINT",
+        "energy": 2,
+        "color": [
+          1,
+          0.354,
+          0.15
+        ]
+      },
+      {
+        "name": "Small standing lamp.1709",
+        "type": "POINT",
+        "energy": 2,
+        "color": [
+          1,
+          0.253,
+          0.15
+        ]
+      },
+      {
+        "name": "Small standing lamp.1710",
+        "type": "POINT",
+        "energy": 2,
+        "color": [
+          1,
+          0.253,
+          0.15
+        ]
+      },
+      {
+        "name": "Small standing lamp.1711",
+        "type": "POINT",
+        "energy": 2,
+        "color": [
+          1,
+          0.253,
+          0.15
+        ]
+      },
+      {
+        "name": "Small standing lamp.1712",
+        "type": "POINT",
+        "energy": 2,
+        "color": [
+          1,
+          0.253,
+          0.15
+        ]
+      },
+      {
+        "name": "Small standing lamp.1713",
+        "type": "POINT",
+        "energy": 2,
+        "color": [
+          1,
+          0.253,
+          0.15
+        ]
+      },
+      {
+        "name": "Small standing lamp.1714",
+        "type": "POINT",
+        "energy": 2,
+        "color": [
+          1,
+          0.253,
+          0.15
+        ]
+      },
+      {
+        "name": "Small standing lamp.1715",
+        "type": "POINT",
+        "energy": 2,
+        "color": [
+          1,
+          0.253,
+          0.15
+        ]
+      },
+      {
+        "name": "Small standing lamp.1716",
+        "type": "POINT",
+        "energy": 2,
+        "color": [
+          1,
+          0.253,
+          0.15
+        ]
+      },
+      {
+        "name": "Small standing lamp.800",
+        "type": "POINT",
+        "energy": 3,
+        "color": [
+          1,
+          0.385,
+          0.3
+        ]
+      },
+      {
+        "name": "Small standing lamp.802",
+        "type": "POINT",
+        "energy": 3,
+        "color": [
+          1,
+          0.385,
+          0.3
+        ]
+      },
+      {
+        "name": "Small standing lamp.804",
+        "type": "POINT",
+        "energy": 3,
+        "color": [
+          1,
+          0.385,
+          0.3
+        ]
+      },
+      {
+        "name": "Small standing lamp.806",
+        "type": "POINT",
+        "energy": 3,
+        "color": [
+          1,
+          0.385,
+          0.3
+        ]
+      },
+      {
+        "name": "Small standing lamp.808",
+        "type": "POINT",
+        "energy": 3,
+        "color": [
+          1,
+          0.385,
+          0.3
+        ]
+      },
+      {
+        "name": "Small standing lamp.810",
+        "type": "POINT",
+        "energy": 3,
+        "color": [
+          1,
+          0.385,
+          0.3
+        ]
+      },
+      {
+        "name": "Small standing lamp.812",
+        "type": "POINT",
+        "energy": 3,
+        "color": [
+          1,
+          0.385,
+          0.3
+        ]
+      },
+      {
+        "name": "Small standing lamp.814",
+        "type": "POINT",
+        "energy": 3,
+        "color": [
+          1,
+          0.385,
+          0.3
+        ]
+      },
+      {
+        "name": "Street lamp.137",
+        "type": "POINT",
+        "energy": 15,
+        "color": [
+          1,
+          0.506,
+          0.35
+        ]
+      },
+      {
+        "name": "Street lamp.138",
+        "type": "POINT",
+        "energy": 15,
+        "color": [
+          1,
+          0.506,
+          0.35
+        ]
+      },
+      {
+        "name": "Street lamp.139",
+        "type": "POINT",
+        "energy": 15,
+        "color": [
+          1,
+          0.506,
+          0.35
+        ]
+      },
+      {
+        "name": "Street lamp.252",
+        "type": "POINT",
+        "energy": 15,
+        "color": [
+          1,
+          0.506,
+          0.35
+        ]
+      },
+      {
+        "name": "Street lamp.253",
+        "type": "POINT",
+        "energy": 15,
+        "color": [
+          1,
+          0.506,
+          0.35
+        ]
+      },
+      {
+        "name": "Street lamp.254",
+        "type": "POINT",
+        "energy": 15,
+        "color": [
+          1,
+          0.506,
+          0.35
+        ]
+      },
+      {
+        "name": "Street lamp.255",
+        "type": "POINT",
+        "energy": 15,
+        "color": [
+          1,
+          0.506,
+          0.35
+        ]
+      },
+      {
+        "name": "Street lamp.256",
+        "type": "POINT",
+        "energy": 15,
+        "color": [
+          1,
+          0.506,
+          0.35
+        ]
+      },
+      {
+        "name": "Street lamp.257",
+        "type": "POINT",
+        "energy": 15,
+        "color": [
+          1,
+          0.506,
+          0.35
+        ]
+      },
+      {
+        "name": "Street lamp.258",
+        "type": "POINT",
+        "energy": 15,
+        "color": [
+          1,
+          0.506,
+          0.35
+        ]
+      },
+      {
+        "name": "Street lamp.259",
+        "type": "POINT",
+        "energy": 15,
+        "color": [
+          1,
+          0.506,
+          0.35
+        ]
+      },
+      {
+        "name": "Street lamp.260",
+        "type": "POINT",
+        "energy": 15,
+        "color": [
+          1,
+          0.506,
+          0.35
+        ]
+      },
+      {
+        "name": "Street lamp.405",
+        "type": "POINT",
+        "energy": 15,
+        "color": [
+          1,
+          0.506,
+          0.35
+        ]
+      },
+      {
+        "name": "Street lamp.406",
+        "type": "POINT",
+        "energy": 15,
+        "color": [
+          1,
+          0.506,
+          0.35
+        ]
+      },
+      {
+        "name": "Street lamp.407",
+        "type": "POINT",
+        "energy": 15,
+        "color": [
+          1,
+          0.506,
+          0.35
+        ]
+      },
+      {
+        "name": "Street lamp.520",
+        "type": "POINT",
+        "energy": 15,
+        "color": [
+          1,
+          0.506,
+          0.35
+        ]
+      },
+      {
+        "name": "Street lamp.521",
+        "type": "POINT",
+        "energy": 15,
+        "color": [
+          1,
+          0.506,
+          0.35
+        ]
+      },
+      {
+        "name": "Street lamp.522",
+        "type": "POINT",
+        "energy": 15,
+        "color": [
+          1,
+          0.506,
+          0.35
+        ]
+      },
+      {
+        "name": "Street lamp.523",
+        "type": "POINT",
+        "energy": 15,
+        "color": [
+          1,
+          0.506,
+          0.35
+        ]
+      },
+      {
+        "name": "Street lamp.524",
+        "type": "POINT",
+        "energy": 15,
+        "color": [
+          1,
+          0.506,
+          0.35
+        ]
+      },
+      {
+        "name": "Street lamp.525",
+        "type": "POINT",
+        "energy": 15,
+        "color": [
+          1,
+          0.506,
+          0.35
+        ]
+      },
+      {
+        "name": "Street lamp.526",
+        "type": "POINT",
+        "energy": 15,
+        "color": [
+          1,
+          0.506,
+          0.35
+        ]
+      },
+      {
+        "name": "Street lamp.527",
+        "type": "POINT",
+        "energy": 15,
+        "color": [
+          1,
+          0.506,
+          0.35
+        ]
+      },
+      {
+        "name": "Street lamp.528",
+        "type": "POINT",
+        "energy": 15,
+        "color": [
+          1,
+          0.506,
+          0.35
+        ]
+      },
+      {
+        "name": "Sun",
+        "type": "SUN",
+        "energy": 40,
+        "color": [
+          1,
+          0.867,
+          0.8
+        ]
+      }
+    ],
+    "cameras": [
+      "Camera"
+    ],
+    "worldBg": [
+      0.76,
+      0.84,
+      0.92
+    ],
+    "blenderSize": [
+      160.61,
+      74.47,
+      136.66
+    ],
+    "relinked": 0,
+    "vrayWired": 0,
+    "removedVol": [
+      "Volume"
+    ],
+    "batchedParticles": 0,
+    "convertedMaterials": 0,
+    "resizedImages": 0,
+    "glbBytes": 121431236
+  },
+  "house-fully-furnished": {
+    "meshes": 94,
+    "triangles": 121780,
+    "materials": 91,
+    "images": 51,
+    "lights": [],
+    "cameras": [],
+    "worldBg": [
+      0.76,
+      0.84,
+      0.92
+    ],
+    "blenderSize": [
+      7339.64,
+      438.68,
+      3210.63
+    ],
+    "relinked": 0,
+    "vrayWired": 0,
+    "removedVol": [],
+    "batchedParticles": 0,
+    "convertedMaterials": 0,
+    "resizedImages": 0,
+    "glbBytes": 1285824
+  },
+  "american-house": {
+    "meshes": 103,
+    "triangles": 41990,
+    "materials": 19,
+    "images": 43,
+    "lights": [],
+    "cameras": [],
+    "worldBg": [
+      0.76,
+      0.84,
+      0.92
+    ],
+    "blenderSize": [
+      19.5,
+      8.64,
+      15.47
+    ],
+    "relinked": 0,
+    "vrayWired": 0,
+    "removedVol": [],
+    "batchedParticles": 0,
+    "convertedMaterials": 0,
+    "resizedImages": 0,
+    "glbBytes": 15438084
+  },
+  "realistic-house-with-interior": {
+    "meshes": 120,
+    "triangles": 77505,
+    "materials": 16,
+    "images": 17,
+    "lights": [],
+    "cameras": [],
+    "worldBg": [
+      0.76,
+      0.84,
+      0.92
+    ],
+    "blenderSize": [
+      8.27,
+      7.34,
+      8.71
+    ],
+    "relinked": 0,
+    "vrayWired": 0,
+    "removedVol": [],
+    "batchedParticles": 0,
+    "convertedMaterials": 0,
+    "resizedImages": 0,
+    "glbBytes": 8564980
+  },
+  "mansion-with-full-interior": {
+    "meshes": 238,
+    "triangles": 1148748,
+    "materials": 75,
+    "images": 10,
+    "lights": [],
+    "cameras": [],
+    "worldBg": [
+      0.76,
+      0.84,
+      0.92
+    ],
+    "blenderSize": [
+      46.39,
+      25.51,
+      68.24
+    ],
+    "relinked": 0,
+    "vrayWired": 0,
+    "removedVol": [],
+    "batchedParticles": 0,
+    "convertedMaterials": 0,
+    "resizedImages": 0,
+    "glbBytes": 7865952
+  },
+  "modern-apartment-interior": {
+    "meshes": 446,
+    "triangles": 60084,
+    "materials": 42,
+    "images": 42,
+    "lights": [],
+    "cameras": [],
+    "worldBg": [
+      0.85,
+      0.87,
+      0.9
+    ],
+    "blenderSize": [
+      186.67,
+      47.6,
+      145.79
+    ],
+    "glbBytes": 9700924
+  },
+  "3d-floor-plan-apartment-flat": {
+    "meshes": 97,
+    "triangles": 1857699,
+    "materials": 120,
+    "images": 68,
+    "lights": [],
+    "cameras": [
+      "Camera"
+    ],
+    "worldBg": [
+      0.604,
+      0.604,
+      0.604
+    ],
+    "blenderSize": [
+      38.48,
+      21.62,
+      31.47
+    ],
+    "relinked": 0,
+    "vrayWired": 0,
+    "removedVol": [],
+    "batchedParticles": 1,
+    "convertedMaterials": 98,
+    "resizedImages": 0,
+    "glbBytes": 10120188
+  }
+}

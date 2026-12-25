@@ -1,0 +1,1532 @@
+{
+  "ArmChair_01": {
+    "meshes": 1,
+    "triangles": 5626,
+    "materials": 1,
+    "images": 4,
+    "size": [
+      0.848,
+      1.065,
+      0.766
+    ],
+    "id": "ArmChair_01",
+    "name": "Arm Chair 01",
+    "sourceUrl": "https://polyhaven.com/a/ArmChair_01",
+    "resolution": "4k",
+    "localPath": "originals/candidates/Poly Haven/ArmChair_01/ArmChair_01_4k.blend",
+    "glbPath": "library/furniture/ArmChair_01.glb",
+    "glbBytes": 548324
+  },
+  "CoffeeCart_01": {
+    "meshes": 3,
+    "triangles": 27659,
+    "materials": 3,
+    "images": 8,
+    "size": [
+      2.168,
+      1.718,
+      1.073
+    ],
+    "id": "CoffeeCart_01",
+    "name": "Coffee Cart 01",
+    "sourceUrl": "https://polyhaven.com/a/CoffeeCart_01",
+    "resolution": "4k",
+    "localPath": "originals/candidates/Poly Haven/CoffeeCart_01/CoffeeCart_01_4k.blend",
+    "glbPath": "library/furniture/CoffeeCart_01.glb",
+    "glbBytes": 660572
+  },
+  "GothicCommode_01": {
+    "meshes": 4,
+    "triangles": 3897,
+    "materials": 1,
+    "images": 4,
+    "size": [
+      1.201,
+      1.212,
+      0.581
+    ],
+    "id": "GothicCommode_01",
+    "name": "Gothic Commode 01",
+    "sourceUrl": "https://polyhaven.com/a/GothicCommode_01",
+    "resolution": "4k",
+    "localPath": "originals/candidates/Poly Haven/GothicCommode_01/GothicCommode_01_4k.blend",
+    "glbPath": "library/furniture/GothicCommode_01.glb",
+    "glbBytes": 261848
+  },
+  "SchoolChair_01": {
+    "meshes": 1,
+    "triangles": 5072,
+    "materials": 1,
+    "images": 4,
+    "size": [
+      0.566,
+      1.006,
+      0.675
+    ],
+    "id": "SchoolChair_01",
+    "name": "School Chair 01",
+    "sourceUrl": "https://polyhaven.com/a/SchoolChair_01",
+    "resolution": "4k",
+    "localPath": "originals/candidates/Poly Haven/SchoolChair_01/SchoolChair_01_4k.blend",
+    "glbPath": "library/furniture/SchoolChair_01.glb",
+    "glbBytes": 254588
+  },
+  "WoodenChair_01": {
+    "meshes": 1,
+    "triangles": 19992,
+    "materials": 1,
+    "images": 4,
+    "size": [
+      0.688,
+      2.274,
+      0.658
+    ],
+    "id": "WoodenChair_01",
+    "name": "Wooden Chair 01",
+    "sourceUrl": "https://polyhaven.com/a/WoodenChair_01",
+    "resolution": "4k",
+    "localPath": "originals/candidates/Poly Haven/WoodenChair_01/WoodenChair_01_4k.blend",
+    "glbPath": "library/furniture/WoodenChair_01.glb",
+    "glbBytes": 451236
+  },
+  "bar_chair_round_01": {
+    "meshes": 1,
+    "triangles": 14373,
+    "materials": 2,
+    "images": 5,
+    "size": [
+      0.483,
+      0.751,
+      0.486
+    ],
+    "id": "bar_chair_round_01",
+    "name": "Bar Chair Round 01",
+    "sourceUrl": "https://polyhaven.com/a/bar_chair_round_01",
+    "resolution": "4k",
+    "localPath": "originals/candidates/Poly Haven/bar_chair_round_01/bar_chair_round_01_4k.blend",
+    "glbPath": "library/furniture/bar_chair_round_01.glb",
+    "glbBytes": 469124
+  },
+  "chinese_console_table": {
+    "meshes": 1,
+    "triangles": 13648,
+    "materials": 1,
+    "images": 3,
+    "size": [
+      1.72,
+      0.661,
+      0.339
+    ],
+    "id": "chinese_console_table",
+    "name": "Chinese Console Table",
+    "sourceUrl": "https://polyhaven.com/a/chinese_console_table",
+    "resolution": "8k",
+    "localPath": "originals/candidates/Poly Haven/chinese_console_table/chinese_console_table_8k.blend",
+    "glbPath": "library/furniture/chinese_console_table.glb",
+    "glbBytes": 612920
+  },
+  "chinese_tea_table": {
+    "meshes": 1,
+    "triangles": 2508,
+    "materials": 1,
+    "images": 3,
+    "size": [
+      0.841,
+      0.499,
+      0.836
+    ],
+    "id": "chinese_tea_table",
+    "name": "Chinese Tea Table",
+    "sourceUrl": "https://polyhaven.com/a/chinese_tea_table",
+    "resolution": "8k",
+    "localPath": "originals/candidates/Poly Haven/chinese_tea_table/chinese_tea_table_8k.blend",
+    "glbPath": "library/furniture/chinese_tea_table.glb",
+    "glbBytes": 234360
+  },
+  "drawer_cabinet": {
+    "meshes": 5,
+    "triangles": 26406,
+    "materials": 1,
+    "images": 4,
+    "size": [
+      1.141,
+      1.881,
+      0.488
+    ],
+    "id": "drawer_cabinet",
+    "name": "Drawer Cabinet",
+    "sourceUrl": "https://polyhaven.com/a/drawer_cabinet",
+    "resolution": "4k",
+    "localPath": "originals/candidates/Poly Haven/drawer_cabinet/drawer_cabinet_4k.blend",
+    "glbPath": "library/furniture/drawer_cabinet.glb",
+    "glbBytes": 276168
+  },
+  "gothic_coffee_table": {
+    "meshes": 1,
+    "triangles": 23836,
+    "materials": 1,
+    "images": 3,
+    "size": [
+      1.443,
+      0.559,
+      1.443
+    ],
+    "id": "gothic_coffee_table",
+    "name": "Gothic Coffee Table",
+    "sourceUrl": "https://polyhaven.com/a/gothic_coffee_table",
+    "resolution": "8k",
+    "localPath": "originals/candidates/Poly Haven/gothic_coffee_table/gothic_coffee_table_8k.blend",
+    "glbPath": "library/furniture/gothic_coffee_table.glb",
+    "glbBytes": 644876
+  },
+  "metal_stool_01": {
+    "meshes": 1,
+    "triangles": 8334,
+    "materials": 1,
+    "images": 4,
+    "size": [
+      0.352,
+      0.883,
+      0.355
+    ],
+    "id": "metal_stool_01",
+    "name": "Metal Stool 01",
+    "sourceUrl": "https://polyhaven.com/a/metal_stool_01",
+    "resolution": "8k",
+    "localPath": "originals/candidates/Poly Haven/metal_stool_01/metal_stool_01_8k.blend",
+    "glbPath": "library/furniture/metal_stool_01.glb",
+    "glbBytes": 504192
+  },
+  "modern_arm_chair_01": {
+    "meshes": 1,
+    "triangles": 8916,
+    "materials": 3,
+    "images": 8,
+    "size": [
+      0.82,
+      1.023,
+      0.987
+    ],
+    "id": "modern_arm_chair_01",
+    "name": "Modern Arm Chair 01",
+    "sourceUrl": "https://polyhaven.com/a/modern_arm_chair_01",
+    "resolution": "8k",
+    "localPath": "originals/candidates/Poly Haven/modern_arm_chair_01/modern_arm_chair_01_8k.blend",
+    "glbPath": "library/furniture/modern_arm_chair_01.glb",
+    "glbBytes": 454288
+  },
+  "modular_street_seating": {
+    "meshes": 16,
+    "triangles": 25156,
+    "materials": 4,
+    "images": 14,
+    "size": [
+      4.34,
+      0.95,
+      0.77
+    ],
+    "id": "modular_street_seating",
+    "name": "Modular Street Seating",
+    "sourceUrl": "https://polyhaven.com/a/modular_street_seating",
+    "resolution": "4k",
+    "localPath": "originals/candidates/Poly Haven/modular_street_seating/modular_street_seating_4k.blend",
+    "glbPath": "library/furniture/modular_street_seating.glb",
+    "glbBytes": 1395440
+  },
+  "painted_wooden_bench": {
+    "meshes": 1,
+    "triangles": 630,
+    "materials": 1,
+    "images": 3,
+    "size": [
+      1.165,
+      0.889,
+      0.497
+    ],
+    "id": "painted_wooden_bench",
+    "name": "Painted Wooden Bench",
+    "sourceUrl": "https://polyhaven.com/a/painted_wooden_bench",
+    "resolution": "4k",
+    "localPath": "originals/candidates/Poly Haven/painted_wooden_bench/painted_wooden_bench_4k.blend",
+    "glbPath": "library/furniture/painted_wooden_bench.glb",
+    "glbBytes": 424988
+  },
+  "painted_wooden_chair_02": {
+    "meshes": 2,
+    "triangles": 2492,
+    "materials": 1,
+    "images": 3,
+    "size": [
+      0.668,
+      2.254,
+      1.599
+    ],
+    "id": "painted_wooden_chair_02",
+    "name": "Painted Wooden Chair 02",
+    "sourceUrl": "https://polyhaven.com/a/painted_wooden_chair_02",
+    "resolution": "4k",
+    "localPath": "originals/candidates/Poly Haven/painted_wooden_chair_02/painted_wooden_chair_02_4k.blend",
+    "glbPath": "library/furniture/painted_wooden_chair_02.glb",
+    "glbBytes": 646200
+  },
+  "painted_wooden_stool": {
+    "meshes": 1,
+    "triangles": 676,
+    "materials": 1,
+    "images": 3,
+    "size": [
+      0.385,
+      0.579,
+      0.406
+    ],
+    "id": "painted_wooden_stool",
+    "name": "Painted Wooden Stool",
+    "sourceUrl": "https://polyhaven.com/a/painted_wooden_stool",
+    "resolution": "4k",
+    "localPath": "originals/candidates/Poly Haven/painted_wooden_stool/painted_wooden_stool_4k.blend",
+    "glbPath": "library/furniture/painted_wooden_stool.glb",
+    "glbBytes": 383484
+  },
+  "round_wooden_table_02": {
+    "meshes": 1,
+    "triangles": 4254,
+    "materials": 1,
+    "images": 4,
+    "size": [
+      0.796,
+      0.746,
+      0.796
+    ],
+    "id": "round_wooden_table_02",
+    "name": "Round Wooden Table 02",
+    "sourceUrl": "https://polyhaven.com/a/round_wooden_table_02",
+    "resolution": "4k",
+    "localPath": "originals/candidates/Poly Haven/round_wooden_table_02/round_wooden_table_02_4k.blend",
+    "glbPath": "library/furniture/round_wooden_table_02.glb",
+    "glbBytes": 315716
+  },
+  "sofa_02": {
+    "meshes": 2,
+    "triangles": 2728,
+    "materials": 1,
+    "images": 4,
+    "size": [
+      1.807,
+      0.709,
+      0.818
+    ],
+    "id": "sofa_02",
+    "name": "Sofa 02",
+    "sourceUrl": "https://polyhaven.com/a/sofa_02",
+    "resolution": "4k",
+    "localPath": "originals/candidates/Poly Haven/sofa_02/sofa_02_4k.blend",
+    "glbPath": "library/furniture/sofa_02.glb",
+    "glbBytes": 238616
+  },
+  "steel_frame_shelves_03": {
+    "meshes": 4,
+    "triangles": 8396,
+    "materials": 2,
+    "images": 7,
+    "size": [
+      2.351,
+      2.312,
+      0.721
+    ],
+    "id": "steel_frame_shelves_03",
+    "name": "Steel Frame Shelves 03",
+    "sourceUrl": "https://polyhaven.com/a/steel_frame_shelves_03",
+    "resolution": "4k",
+    "localPath": "originals/candidates/Poly Haven/steel_frame_shelves_03/steel_frame_shelves_03_4k.blend",
+    "glbPath": "library/furniture/steel_frame_shelves_03.glb",
+    "glbBytes": 598816
+  },
+  "vintage_day_bed": {
+    "meshes": 1,
+    "triangles": 2715,
+    "materials": 1,
+    "images": 4,
+    "size": [
+      1.973,
+      1.127,
+      0.855
+    ],
+    "id": "vintage_day_bed",
+    "name": "Vintage Day Bed",
+    "sourceUrl": "https://polyhaven.com/a/vintage_day_bed",
+    "resolution": "8k",
+    "localPath": "originals/candidates/Poly Haven/vintage_day_bed/vintage_day_bed_8k.blend",
+    "glbPath": "library/furniture/vintage_day_bed.glb",
+    "glbBytes": 685600
+  },
+  "wooden_picnic_table": {
+    "meshes": 1,
+    "triangles": 10210,
+    "materials": 2,
+    "images": 8,
+    "size": [
+      2.241,
+      0.746,
+      3.022
+    ],
+    "id": "wooden_picnic_table",
+    "name": "Wooden Picnic Table",
+    "sourceUrl": "https://polyhaven.com/a/wooden_picnic_table",
+    "resolution": "4k",
+    "localPath": "originals/candidates/Poly Haven/wooden_picnic_table/wooden_picnic_table_4k.blend",
+    "glbPath": "library/furniture/wooden_picnic_table.glb",
+    "glbBytes": 795872
+  },
+  "worn_metal_rack": {
+    "meshes": 1,
+    "triangles": 6372,
+    "materials": 1,
+    "images": 4,
+    "size": [
+      0.915,
+      1.9,
+      0.6
+    ],
+    "id": "worn_metal_rack",
+    "name": "Worn Metal Rack",
+    "sourceUrl": "https://polyhaven.com/a/worn_metal_rack",
+    "resolution": "8k",
+    "localPath": "originals/candidates/Poly Haven/worn_metal_rack/worn_metal_rack_8k.blend",
+    "glbPath": "library/furniture/worn_metal_rack.glb",
+    "glbBytes": 368488
+  },
+  "BarberShopChair_01": {
+    "meshes": 1,
+    "triangles": 4280,
+    "materials": 1,
+    "images": 4,
+    "size": [
+      0.757,
+      1.489,
+      1.328
+    ],
+    "id": "BarberShopChair_01",
+    "name": "Barber Shop Chair 01",
+    "sourceUrl": "https://polyhaven.com/a/BarberShopChair_01",
+    "resolution": "8k",
+    "localPath": "originals/candidates/Poly Haven/BarberShopChair_01/BarberShopChair_01_8k.blend",
+    "glbPath": "library/furniture/BarberShopChair_01.glb",
+    "glbBytes": 481664
+  },
+  "CoffeeTable_01": {
+    "meshes": 1,
+    "triangles": 10404,
+    "materials": 1,
+    "images": 4,
+    "size": [
+      1.54,
+      0.523,
+      0.973
+    ],
+    "id": "CoffeeTable_01",
+    "name": "Coffee Table 01",
+    "sourceUrl": "https://polyhaven.com/a/CoffeeTable_01",
+    "resolution": "4k",
+    "localPath": "originals/candidates/Poly Haven/CoffeeTable_01/CoffeeTable_01_4k.blend",
+    "glbPath": "library/furniture/CoffeeTable_01.glb",
+    "glbBytes": 471588
+  },
+  "GreenChair_01": {
+    "meshes": 1,
+    "triangles": 4213,
+    "materials": 1,
+    "images": 4,
+    "size": [
+      0.673,
+      1.059,
+      0.664
+    ],
+    "id": "GreenChair_01",
+    "name": "Green Chair 01",
+    "sourceUrl": "https://polyhaven.com/a/GreenChair_01",
+    "resolution": "4k",
+    "localPath": "originals/candidates/Poly Haven/GreenChair_01/GreenChair_01_4k.blend",
+    "glbPath": "library/furniture/GreenChair_01.glb",
+    "glbBytes": 331036
+  },
+  "SchoolDesk_01": {
+    "meshes": 1,
+    "triangles": 4162,
+    "materials": 1,
+    "images": 4,
+    "size": [
+      0.712,
+      0.883,
+      0.546
+    ],
+    "id": "SchoolDesk_01",
+    "name": "School Desk 01",
+    "sourceUrl": "https://polyhaven.com/a/SchoolDesk_01",
+    "resolution": "4k",
+    "localPath": "originals/candidates/Poly Haven/SchoolDesk_01/SchoolDesk_01_4k.blend",
+    "glbPath": "library/furniture/SchoolDesk_01.glb",
+    "glbBytes": 153176
+  },
+  "WoodenTable_01": {
+    "meshes": 1,
+    "triangles": 952,
+    "materials": 1,
+    "images": 4,
+    "size": [
+      1.8,
+      0.549,
+      0.657
+    ],
+    "id": "WoodenTable_01",
+    "name": "Wooden Table 01",
+    "sourceUrl": "https://polyhaven.com/a/WoodenTable_01",
+    "resolution": "4k",
+    "localPath": "originals/candidates/Poly Haven/WoodenTable_01/WoodenTable_01_4k.blend",
+    "glbPath": "library/furniture/WoodenTable_01.glb",
+    "glbBytes": 392844
+  },
+  "chinese_armchair": {
+    "meshes": 1,
+    "triangles": 2675,
+    "materials": 1,
+    "images": 3,
+    "size": [
+      0.848,
+      1.587,
+      0.789
+    ],
+    "id": "chinese_armchair",
+    "name": "Chinese Armchair",
+    "sourceUrl": "https://polyhaven.com/a/chinese_armchair",
+    "resolution": "8k",
+    "localPath": "originals/candidates/Poly Haven/chinese_armchair/chinese_armchair_8k.blend",
+    "glbPath": "library/furniture/chinese_armchair.glb",
+    "glbBytes": 291664
+  },
+  "chinese_screen_panels": {
+    "meshes": 2,
+    "triangles": 784,
+    "materials": 1,
+    "images": 4,
+    "size": [
+      1.294,
+      1.603,
+      0.377
+    ],
+    "id": "chinese_screen_panels",
+    "name": "Chinese Screen Panels",
+    "sourceUrl": "https://polyhaven.com/a/chinese_screen_panels",
+    "resolution": "8k",
+    "localPath": "originals/candidates/Poly Haven/chinese_screen_panels/chinese_screen_panels_8k.blend",
+    "glbPath": "library/furniture/chinese_screen_panels.glb",
+    "glbBytes": 329192
+  },
+  "coffee_table_round_01": {
+    "meshes": 1,
+    "triangles": 4044,
+    "materials": 2,
+    "images": 4,
+    "size": [
+      1.301,
+      0.491,
+      1.301
+    ],
+    "id": "coffee_table_round_01",
+    "name": "Coffee Table Round 01",
+    "sourceUrl": "https://polyhaven.com/a/coffee_table_round_01",
+    "resolution": "8k",
+    "localPath": "originals/candidates/Poly Haven/coffee_table_round_01/coffee_table_round_01_8k.blend",
+    "glbPath": "library/furniture/coffee_table_round_01.glb",
+    "glbBytes": 271400
+  },
+  "folding_wooden_stool": {
+    "meshes": 1,
+    "triangles": 6324,
+    "materials": 1,
+    "images": 4,
+    "size": [
+      0.528,
+      0.442,
+      0.547
+    ],
+    "id": "folding_wooden_stool",
+    "name": "Folding Wooden Stool",
+    "sourceUrl": "https://polyhaven.com/a/folding_wooden_stool",
+    "resolution": "4k",
+    "localPath": "originals/candidates/Poly Haven/folding_wooden_stool/folding_wooden_stool_4k.blend",
+    "glbPath": "library/furniture/folding_wooden_stool.glb",
+    "glbBytes": 511620
+  },
+  "industrial_coffee_table": {
+    "meshes": 1,
+    "triangles": 41300,
+    "materials": 1,
+    "images": 4,
+    "size": [
+      0.778,
+      0.638,
+      0.758
+    ],
+    "id": "industrial_coffee_table",
+    "name": "Industrial Coffee Table",
+    "sourceUrl": "https://polyhaven.com/a/industrial_coffee_table",
+    "resolution": "8k",
+    "localPath": "originals/candidates/Poly Haven/industrial_coffee_table/industrial_coffee_table_8k.blend",
+    "glbPath": "library/furniture/industrial_coffee_table.glb",
+    "glbBytes": 509264
+  },
+  "metal_stool_02": {
+    "meshes": 1,
+    "triangles": 6532,
+    "materials": 1,
+    "images": 4,
+    "size": [
+      0.448,
+      0.458,
+      0.473
+    ],
+    "id": "metal_stool_02",
+    "name": "Metal Stool 02",
+    "sourceUrl": "https://polyhaven.com/a/metal_stool_02",
+    "resolution": "8k",
+    "localPath": "originals/candidates/Poly Haven/metal_stool_02/metal_stool_02_8k.blend",
+    "glbPath": "library/furniture/metal_stool_02.glb",
+    "glbBytes": 643712
+  },
+  "modern_coffee_table_01": {
+    "meshes": 1,
+    "triangles": 4504,
+    "materials": 1,
+    "images": 3,
+    "size": [
+      1.202,
+      0.39,
+      0.6
+    ],
+    "id": "modern_coffee_table_01",
+    "name": "Modern Coffee Table 01",
+    "sourceUrl": "https://polyhaven.com/a/modern_coffee_table_01",
+    "resolution": "8k",
+    "localPath": "originals/candidates/Poly Haven/modern_coffee_table_01/modern_coffee_table_01_8k.blend",
+    "glbPath": "library/furniture/modern_coffee_table_01.glb",
+    "glbBytes": 229668
+  },
+  "old_bed_frame": {
+    "meshes": 1,
+    "triangles": 49990,
+    "materials": 1,
+    "images": 4,
+    "size": [
+      0.905,
+      1.201,
+      2.002
+    ],
+    "id": "old_bed_frame",
+    "name": "Old Bed Frame",
+    "sourceUrl": "https://polyhaven.com/a/old_bed_frame",
+    "resolution": "8k",
+    "localPath": "originals/candidates/Poly Haven/old_bed_frame/old_bed_frame_8k.blend",
+    "glbPath": "library/furniture/old_bed_frame.glb",
+    "glbBytes": 697468
+  },
+  "painted_wooden_cabinet": {
+    "meshes": 5,
+    "triangles": 2227,
+    "materials": 1,
+    "images": 4,
+    "size": [
+      1.195,
+      1.182,
+      0.617
+    ],
+    "id": "painted_wooden_cabinet",
+    "name": "Painted Wooden Cabinet",
+    "sourceUrl": "https://polyhaven.com/a/painted_wooden_cabinet",
+    "resolution": "4k",
+    "localPath": "originals/candidates/Poly Haven/painted_wooden_cabinet/painted_wooden_cabinet_4k.blend",
+    "glbPath": "library/furniture/painted_wooden_cabinet.glb",
+    "glbBytes": 355140
+  },
+  "painted_wooden_nightstand": {
+    "meshes": 2,
+    "triangles": 470,
+    "materials": 1,
+    "images": 3,
+    "size": [
+      0.505,
+      0.616,
+      0.509
+    ],
+    "id": "painted_wooden_nightstand",
+    "name": "Painted Wooden Nightstand",
+    "sourceUrl": "https://polyhaven.com/a/painted_wooden_nightstand",
+    "resolution": "4k",
+    "localPath": "originals/candidates/Poly Haven/painted_wooden_nightstand/painted_wooden_nightstand_4k.blend",
+    "glbPath": "library/furniture/painted_wooden_nightstand.glb",
+    "glbBytes": 484680
+  },
+  "painted_wooden_table": {
+    "meshes": 2,
+    "triangles": 1200,
+    "materials": 2,
+    "images": 3,
+    "size": [
+      2.406,
+      4.917,
+      2.406
+    ],
+    "id": "painted_wooden_table",
+    "name": "Painted Wooden Table",
+    "sourceUrl": "https://polyhaven.com/a/painted_wooden_table",
+    "resolution": "4k",
+    "localPath": "originals/candidates/Poly Haven/painted_wooden_table/painted_wooden_table_4k.blend",
+    "glbPath": "library/furniture/painted_wooden_table.glb",
+    "glbBytes": 246988
+  },
+  "side_table_01": {
+    "meshes": 1,
+    "triangles": 2756,
+    "materials": 2,
+    "images": 4,
+    "size": [
+      0.55,
+      0.551,
+      0.45
+    ],
+    "id": "side_table_01",
+    "name": "Side Table 01",
+    "sourceUrl": "https://polyhaven.com/a/side_table_01",
+    "resolution": "8k",
+    "localPath": "originals/candidates/Poly Haven/side_table_01/side_table_01_8k.blend",
+    "glbPath": "library/furniture/side_table_01.glb",
+    "glbBytes": 291592
+  },
+  "sofa_03": {
+    "meshes": 1,
+    "triangles": 8004,
+    "materials": 3,
+    "images": 4,
+    "size": [
+      2.731,
+      1.118,
+      0.925
+    ],
+    "id": "sofa_03",
+    "name": "Sofa 03",
+    "sourceUrl": "https://polyhaven.com/a/sofa_03",
+    "resolution": "8k",
+    "localPath": "originals/candidates/Poly Haven/sofa_03/sofa_03_8k.blend",
+    "glbPath": "library/furniture/sofa_03.glb",
+    "glbBytes": 525024
+  },
+  "stone_fire_pit": {
+    "meshes": 1,
+    "triangles": 3887,
+    "materials": 1,
+    "images": 3,
+    "size": [
+      1.448,
+      0.388,
+      1.433
+    ],
+    "id": "stone_fire_pit",
+    "name": "Stone Fire Pit",
+    "sourceUrl": "https://polyhaven.com/a/stone_fire_pit",
+    "resolution": "4k",
+    "localPath": "originals/candidates/Poly Haven/stone_fire_pit/stone_fire_pit_4k.blend",
+    "glbPath": "library/furniture/stone_fire_pit.glb",
+    "glbBytes": 704748
+  },
+  "vintage_wooden_drawer_01": {
+    "meshes": 7,
+    "triangles": 5184,
+    "materials": 1,
+    "images": 4,
+    "size": [
+      1.715,
+      1.091,
+      1.007
+    ],
+    "id": "vintage_wooden_drawer_01",
+    "name": "Vintage Wooden Drawer 01",
+    "sourceUrl": "https://polyhaven.com/a/vintage_wooden_drawer_01",
+    "resolution": "8k",
+    "localPath": "originals/candidates/Poly Haven/vintage_wooden_drawer_01/vintage_wooden_drawer_01_8k.blend",
+    "glbPath": "library/furniture/vintage_wooden_drawer_01.glb",
+    "glbBytes": 424768
+  },
+  "wooden_stool_01": {
+    "meshes": 1,
+    "triangles": 10946,
+    "materials": 2,
+    "images": 3,
+    "size": [
+      0.425,
+      0.437,
+      0.442
+    ],
+    "id": "wooden_stool_01",
+    "name": "Wooden Stool 01",
+    "sourceUrl": "https://polyhaven.com/a/wooden_stool_01",
+    "resolution": "8k",
+    "localPath": "originals/candidates/Poly Haven/wooden_stool_01/wooden_stool_01_8k.blend",
+    "glbPath": "library/furniture/wooden_stool_01.glb",
+    "glbBytes": 716496
+  },
+  "ClassicConsole_01": {
+    "meshes": 1,
+    "triangles": 7566,
+    "materials": 1,
+    "images": 4,
+    "size": [
+      1.543,
+      0.949,
+      0.589
+    ],
+    "id": "ClassicConsole_01",
+    "name": "Classic Console 01",
+    "sourceUrl": "https://polyhaven.com/a/ClassicConsole_01",
+    "resolution": "4k",
+    "localPath": "originals/candidates/Poly Haven/ClassicConsole_01/ClassicConsole_01_4k.blend",
+    "glbPath": "library/furniture/ClassicConsole_01.glb",
+    "glbBytes": 429432
+  },
+  "GothicBed_01": {
+    "meshes": 1,
+    "triangles": 18741,
+    "materials": 1,
+    "images": 4,
+    "size": [
+      1.494,
+      1.534,
+      2.04
+    ],
+    "id": "GothicBed_01",
+    "name": "Gothic Bed 01",
+    "sourceUrl": "https://polyhaven.com/a/GothicBed_01",
+    "resolution": "4k",
+    "localPath": "originals/candidates/Poly Haven/GothicBed_01/GothicBed_01_4k.blend",
+    "glbPath": "library/furniture/GothicBed_01.glb",
+    "glbBytes": 399972
+  },
+  "Ottoman_01": {
+    "meshes": 1,
+    "triangles": 4240,
+    "materials": 1,
+    "images": 4,
+    "size": [
+      0.885,
+      0.624,
+      0.621
+    ],
+    "id": "Ottoman_01",
+    "name": "Ottoman 01",
+    "sourceUrl": "https://polyhaven.com/a/Ottoman_01",
+    "resolution": "4k",
+    "localPath": "originals/candidates/Poly Haven/Ottoman_01/Ottoman_01_4k.blend",
+    "glbPath": "library/furniture/Ottoman_01.glb",
+    "glbBytes": 536096
+  },
+  "Shelf_01": {
+    "meshes": 1,
+    "triangles": 182,
+    "materials": 1,
+    "images": 4,
+    "size": [
+      1.003,
+      2.08,
+      0.257
+    ],
+    "id": "Shelf_01",
+    "name": "Shelf 01",
+    "sourceUrl": "https://polyhaven.com/a/Shelf_01",
+    "resolution": "4k",
+    "localPath": "originals/candidates/Poly Haven/Shelf_01/Shelf_01_4k.blend",
+    "glbPath": "library/furniture/Shelf_01.glb",
+    "glbBytes": 602772
+  },
+  "WoodenTable_02": {
+    "meshes": 1,
+    "triangles": 1514,
+    "materials": 1,
+    "images": 4,
+    "size": [
+      0.301,
+      0.418,
+      0.301
+    ],
+    "id": "WoodenTable_02",
+    "name": "Wooden Table 02",
+    "sourceUrl": "https://polyhaven.com/a/WoodenTable_02",
+    "resolution": "4k",
+    "localPath": "originals/candidates/Poly Haven/WoodenTable_02/WoodenTable_02_4k.blend",
+    "glbPath": "library/furniture/WoodenTable_02.glb",
+    "glbBytes": 351456
+  },
+  "chinese_cabinet": {
+    "meshes": 5,
+    "triangles": 15668,
+    "materials": 1,
+    "images": 4,
+    "size": [
+      1.262,
+      2.872,
+      0.545
+    ],
+    "id": "chinese_cabinet",
+    "name": "Chinese Cabinet",
+    "sourceUrl": "https://polyhaven.com/a/chinese_cabinet",
+    "resolution": "8k",
+    "localPath": "originals/candidates/Poly Haven/chinese_cabinet/chinese_cabinet_8k.blend",
+    "glbPath": "library/furniture/chinese_cabinet.glb",
+    "glbBytes": 424248
+  },
+  "chinese_sofa": {
+    "meshes": 1,
+    "triangles": 704,
+    "materials": 1,
+    "images": 3,
+    "size": [
+      2.285,
+      0.86,
+      0.969
+    ],
+    "id": "chinese_sofa",
+    "name": "Chinese Sofa",
+    "sourceUrl": "https://polyhaven.com/a/chinese_sofa",
+    "resolution": "8k",
+    "localPath": "originals/candidates/Poly Haven/chinese_sofa/chinese_sofa_8k.blend",
+    "glbPath": "library/furniture/chinese_sofa.glb",
+    "glbBytes": 261228
+  },
+  "dining_chair_02": {
+    "meshes": 1,
+    "triangles": 22013,
+    "materials": 2,
+    "images": 4,
+    "size": [
+      0.434,
+      0.973,
+      0.576
+    ],
+    "id": "dining_chair_02",
+    "name": "Dining Chair 02",
+    "sourceUrl": "https://polyhaven.com/a/dining_chair_02",
+    "resolution": "8k",
+    "localPath": "originals/candidates/Poly Haven/dining_chair_02/dining_chair_02_8k.blend",
+    "glbPath": "library/furniture/dining_chair_02.glb",
+    "glbBytes": 293516
+  },
+  "gallinera_chair": {
+    "meshes": 1,
+    "triangles": 11560,
+    "materials": 1,
+    "images": 3,
+    "size": [
+      0.581,
+      1.034,
+      0.604
+    ],
+    "id": "gallinera_chair",
+    "name": "Gallinera Chair",
+    "sourceUrl": "https://polyhaven.com/a/gallinera_chair",
+    "resolution": "4k",
+    "localPath": "originals/candidates/Poly Haven/gallinera_chair/gallinera_chair_4k.blend",
+    "glbPath": "library/furniture/gallinera_chair.glb",
+    "glbBytes": 417416
+  },
+  "industrial_storage_cart": {
+    "meshes": 1,
+    "triangles": 18902,
+    "materials": 1,
+    "images": 4,
+    "size": [
+      1.603,
+      1.377,
+      1.103
+    ],
+    "id": "industrial_storage_cart",
+    "name": "Industrial Storage Cart",
+    "sourceUrl": "https://polyhaven.com/a/industrial_storage_cart",
+    "resolution": "8k",
+    "localPath": "originals/candidates/Poly Haven/industrial_storage_cart/industrial_storage_cart_8k.blend",
+    "glbPath": "library/furniture/industrial_storage_cart.glb",
+    "glbBytes": 481008
+  },
+  "metal_stool_03": {
+    "meshes": 1,
+    "triangles": 6576,
+    "materials": 1,
+    "images": 4,
+    "size": [
+      0.461,
+      1.023,
+      0.471
+    ],
+    "id": "metal_stool_03",
+    "name": "Metal Stool 03",
+    "sourceUrl": "https://polyhaven.com/a/metal_stool_03",
+    "resolution": "4k",
+    "localPath": "originals/candidates/Poly Haven/metal_stool_03/metal_stool_03_4k.blend",
+    "glbPath": "library/furniture/metal_stool_03.glb",
+    "glbBytes": 537200
+  },
+  "modern_coffee_table_02": {
+    "meshes": 1,
+    "triangles": 13645,
+    "materials": 4,
+    "images": 6,
+    "size": [
+      1.199,
+      0.369,
+      1.2
+    ],
+    "id": "modern_coffee_table_02",
+    "name": "Modern Coffee Table 02",
+    "sourceUrl": "https://polyhaven.com/a/modern_coffee_table_02",
+    "resolution": "8k",
+    "localPath": "originals/candidates/Poly Haven/modern_coffee_table_02/modern_coffee_table_02_8k.blend",
+    "glbPath": "library/furniture/modern_coffee_table_02.glb",
+    "glbBytes": 422268
+  },
+  "ornate_mirror_01": {
+    "meshes": 1,
+    "triangles": 14246,
+    "materials": 2,
+    "images": 4,
+    "size": [
+      0.486,
+      0.744,
+      0.026
+    ],
+    "id": "ornate_mirror_01",
+    "name": "Ornate Mirror 01",
+    "sourceUrl": "https://polyhaven.com/a/ornate_mirror_01",
+    "resolution": "8k",
+    "localPath": "originals/candidates/Poly Haven/ornate_mirror_01/ornate_mirror_01_8k.blend",
+    "glbPath": "library/furniture/ornate_mirror_01.glb",
+    "glbBytes": 236744
+  },
+  "painted_wooden_cabinet_02": {
+    "meshes": 3,
+    "triangles": 966,
+    "materials": 1,
+    "images": 4,
+    "size": [
+      0.997,
+      2.569,
+      0.729
+    ],
+    "id": "painted_wooden_cabinet_02",
+    "name": "Painted Wooden Cabinet 02",
+    "sourceUrl": "https://polyhaven.com/a/painted_wooden_cabinet_02",
+    "resolution": "4k",
+    "localPath": "originals/candidates/Poly Haven/painted_wooden_cabinet_02/painted_wooden_cabinet_02_4k.blend",
+    "glbPath": "library/furniture/painted_wooden_cabinet_02.glb",
+    "glbBytes": 221660
+  },
+  "painted_wooden_shelves": {
+    "meshes": 1,
+    "triangles": 524,
+    "materials": 1,
+    "images": 3,
+    "size": [
+      0.511,
+      1.125,
+      0.367
+    ],
+    "id": "painted_wooden_shelves",
+    "name": "Painted Wooden Shelves",
+    "sourceUrl": "https://polyhaven.com/a/painted_wooden_shelves",
+    "resolution": "4k",
+    "localPath": "originals/candidates/Poly Haven/painted_wooden_shelves/painted_wooden_shelves_4k.blend",
+    "glbPath": "library/furniture/painted_wooden_shelves.glb",
+    "glbBytes": 495908
+  },
+  "plastic_monobloc_chair_01": {
+    "meshes": 1,
+    "triangles": 3356,
+    "materials": 2,
+    "images": 4,
+    "size": [
+      0.642,
+      0.88,
+      0.628
+    ],
+    "id": "plastic_monobloc_chair_01",
+    "name": "Plastic Monobloc Chair 01",
+    "sourceUrl": "https://polyhaven.com/a/plastic_monobloc_chair_01",
+    "resolution": "4k",
+    "localPath": "originals/candidates/Poly Haven/plastic_monobloc_chair_01/plastic_monobloc_chair_01_4k.blend",
+    "glbPath": "library/furniture/plastic_monobloc_chair_01.glb",
+    "glbBytes": 387404
+  },
+  "side_table_tall_01": {
+    "meshes": 1,
+    "triangles": 6408,
+    "materials": 1,
+    "images": 4,
+    "size": [
+      0.384,
+      0.761,
+      0.384
+    ],
+    "id": "side_table_tall_01",
+    "name": "Side Table Tall 01",
+    "sourceUrl": "https://polyhaven.com/a/side_table_tall_01",
+    "resolution": "8k",
+    "localPath": "originals/candidates/Poly Haven/side_table_tall_01/side_table_tall_01_8k.blend",
+    "glbPath": "library/furniture/side_table_tall_01.glb",
+    "glbBytes": 209792
+  },
+  "steel_frame_shelves_01": {
+    "meshes": 1,
+    "triangles": 4348,
+    "materials": 2,
+    "images": 4,
+    "size": [
+      1.097,
+      2.141,
+      0.502
+    ],
+    "id": "steel_frame_shelves_01",
+    "name": "Steel Frame Shelves 01",
+    "sourceUrl": "https://polyhaven.com/a/steel_frame_shelves_01",
+    "resolution": "8k",
+    "localPath": "originals/candidates/Poly Haven/steel_frame_shelves_01/steel_frame_shelves_01_8k.blend",
+    "glbPath": "library/furniture/steel_frame_shelves_01.glb",
+    "glbBytes": 261180
+  },
+  "tool_cart": {
+    "meshes": 1,
+    "triangles": 29394,
+    "materials": 1,
+    "images": 5,
+    "size": [
+      1.273,
+      0.965,
+      0.754
+    ],
+    "id": "tool_cart",
+    "name": "Tool Cart",
+    "sourceUrl": "https://polyhaven.com/a/tool_cart",
+    "resolution": "8k",
+    "localPath": "originals/candidates/Poly Haven/tool_cart/tool_cart_8k.blend",
+    "glbPath": "library/furniture/tool_cart.glb",
+    "glbBytes": 672704
+  },
+  "wooden_bookshelf_worn": {
+    "meshes": 1,
+    "triangles": 10106,
+    "materials": 1,
+    "images": 4,
+    "size": [
+      1.374,
+      2.063,
+      0.581
+    ],
+    "id": "wooden_bookshelf_worn",
+    "name": "Wooden Bookshelf Worn",
+    "sourceUrl": "https://polyhaven.com/a/wooden_bookshelf_worn",
+    "resolution": "4k",
+    "localPath": "originals/candidates/Poly Haven/wooden_bookshelf_worn/wooden_bookshelf_worn_4k.blend",
+    "glbPath": "library/furniture/wooden_bookshelf_worn.glb",
+    "glbBytes": 751196
+  },
+  "wooden_stool_02": {
+    "meshes": 1,
+    "triangles": 11146,
+    "materials": 1,
+    "images": 3,
+    "size": [
+      0.265,
+      0.182,
+      0.183
+    ],
+    "id": "wooden_stool_02",
+    "name": "Wooden Stool 02",
+    "sourceUrl": "https://polyhaven.com/a/wooden_stool_02",
+    "resolution": "8k",
+    "localPath": "originals/candidates/Poly Haven/wooden_stool_02/wooden_stool_02_8k.blend",
+    "glbPath": "library/furniture/wooden_stool_02.glb",
+    "glbBytes": 695388
+  },
+  "ClassicNightstand_01": {
+    "meshes": 1,
+    "triangles": 2002,
+    "materials": 1,
+    "images": 4,
+    "size": [
+      0.568,
+      0.7,
+      0.424
+    ],
+    "id": "ClassicNightstand_01",
+    "name": "Classic Nightstand 01",
+    "sourceUrl": "https://polyhaven.com/a/ClassicNightstand_01",
+    "resolution": "4k",
+    "localPath": "originals/candidates/Poly Haven/ClassicNightstand_01/ClassicNightstand_01_4k.blend",
+    "glbPath": "library/furniture/ClassicNightstand_01.glb",
+    "glbBytes": 258896
+  },
+  "GothicCabinet_01": {
+    "meshes": 5,
+    "triangles": 12170,
+    "materials": 1,
+    "images": 4,
+    "size": [
+      1.719,
+      2.361,
+      1.129
+    ],
+    "id": "GothicCabinet_01",
+    "name": "Gothic Cabinet 01",
+    "sourceUrl": "https://polyhaven.com/a/GothicCabinet_01",
+    "resolution": "4k",
+    "localPath": "originals/candidates/Poly Haven/GothicCabinet_01/GothicCabinet_01_4k.blend",
+    "glbPath": "library/furniture/GothicCabinet_01.glb",
+    "glbBytes": 394060
+  },
+  "Rockingchair_01": {
+    "meshes": 1,
+    "triangles": 11866,
+    "materials": 1,
+    "images": 4,
+    "size": [
+      0.708,
+      0.995,
+      0.833
+    ],
+    "id": "Rockingchair_01",
+    "name": "Rockingchair 01",
+    "sourceUrl": "https://polyhaven.com/a/Rockingchair_01",
+    "resolution": "4k",
+    "localPath": "originals/candidates/Poly Haven/Rockingchair_01/Rockingchair_01_4k.blend",
+    "glbPath": "library/furniture/Rockingchair_01.glb",
+    "glbBytes": 354452
+  },
+  "Sofa_01": {
+    "meshes": 1,
+    "triangles": 4101,
+    "materials": 1,
+    "images": 4,
+    "size": [
+      1.571,
+      0.797,
+      0.658
+    ],
+    "id": "Sofa_01",
+    "name": "Sofa 01",
+    "sourceUrl": "https://polyhaven.com/a/Sofa_01",
+    "resolution": "4k",
+    "localPath": "originals/candidates/Poly Haven/Sofa_01/Sofa_01_4k.blend",
+    "glbPath": "library/furniture/Sofa_01.glb",
+    "glbBytes": 268320
+  },
+  "WoodenTable_03": {
+    "meshes": 6,
+    "triangles": 2298,
+    "materials": 1,
+    "images": 4,
+    "size": [
+      1.327,
+      0.83,
+      0.562
+    ],
+    "id": "WoodenTable_03",
+    "name": "Wooden Table 03",
+    "sourceUrl": "https://polyhaven.com/a/WoodenTable_03",
+    "resolution": "4k",
+    "localPath": "originals/candidates/Poly Haven/WoodenTable_03/WoodenTable_03_4k.blend",
+    "glbPath": "library/furniture/WoodenTable_03.glb",
+    "glbBytes": 427768
+  },
+  "chinese_commode": {
+    "meshes": 4,
+    "triangles": 6775,
+    "materials": 1,
+    "images": 4,
+    "size": [
+      4.49,
+      2.02,
+      1.17
+    ],
+    "id": "chinese_commode",
+    "name": "Chinese Commode",
+    "sourceUrl": "https://polyhaven.com/a/chinese_commode",
+    "resolution": "8k",
+    "localPath": "originals/candidates/Poly Haven/chinese_commode/chinese_commode_8k.blend",
+    "glbPath": "library/furniture/chinese_commode.glb",
+    "glbBytes": 332640
+  },
+  "chinese_stool": {
+    "meshes": 1,
+    "triangles": 1090,
+    "materials": 1,
+    "images": 3,
+    "size": [
+      0.599,
+      0.631,
+      0.506
+    ],
+    "id": "chinese_stool",
+    "name": "Chinese Stool",
+    "sourceUrl": "https://polyhaven.com/a/chinese_stool",
+    "resolution": "8k",
+    "localPath": "originals/candidates/Poly Haven/chinese_stool/chinese_stool_8k.blend",
+    "glbPath": "library/furniture/chinese_stool.glb",
+    "glbBytes": 268224
+  },
+  "dining_table": {
+    "meshes": 2,
+    "triangles": 1048,
+    "materials": 1,
+    "images": 3,
+    "size": [
+      2.256,
+      0.877,
+      1.39
+    ],
+    "id": "dining_table",
+    "name": "Dining Table",
+    "sourceUrl": "https://polyhaven.com/a/dining_table",
+    "resolution": "8k",
+    "localPath": "originals/candidates/Poly Haven/dining_table/dining_table_8k.blend",
+    "glbPath": "library/furniture/dining_table.glb",
+    "glbBytes": 530316
+  },
+  "gallinera_table": {
+    "meshes": 3,
+    "triangles": 5528,
+    "materials": 1,
+    "images": 3,
+    "size": [
+      0.83,
+      0.488,
+      0.518
+    ],
+    "id": "gallinera_table",
+    "name": "Gallinera Table",
+    "sourceUrl": "https://polyhaven.com/a/gallinera_table",
+    "resolution": "4k",
+    "localPath": "originals/candidates/Poly Haven/gallinera_table/gallinera_table_4k.blend",
+    "glbPath": "library/furniture/gallinera_table.glb",
+    "glbBytes": 285208
+  },
+  "metal_office_desk": {
+    "meshes": 9,
+    "triangles": 6898,
+    "materials": 1,
+    "images": 4,
+    "size": [
+      2,
+      0.788,
+      0.947
+    ],
+    "id": "metal_office_desk",
+    "name": "Metal Office Desk",
+    "sourceUrl": "https://polyhaven.com/a/metal_office_desk",
+    "resolution": "8k",
+    "localPath": "originals/candidates/Poly Haven/metal_office_desk/metal_office_desk_8k.blend",
+    "glbPath": "library/furniture/metal_office_desk.glb",
+    "glbBytes": 260388
+  },
+  "mid_century_lounge_chair": {
+    "meshes": 1,
+    "triangles": 6148,
+    "materials": 1,
+    "images": 4,
+    "size": [
+      1.009,
+      1.169,
+      1.19
+    ],
+    "id": "mid_century_lounge_chair",
+    "name": "Mid Century Lounge Chair",
+    "sourceUrl": "https://polyhaven.com/a/mid_century_lounge_chair",
+    "resolution": "8k",
+    "localPath": "originals/candidates/Poly Haven/mid_century_lounge_chair/mid_century_lounge_chair_8k.blend",
+    "glbPath": "library/furniture/mid_century_lounge_chair.glb",
+    "glbBytes": 435688
+  },
+  "modern_wooden_cabinet": {
+    "meshes": 3,
+    "triangles": 24976,
+    "materials": 1,
+    "images": 3,
+    "size": [
+      2.44,
+      0.68,
+      0.52
+    ],
+    "id": "modern_wooden_cabinet",
+    "name": "Modern Wooden Cabinet",
+    "sourceUrl": "https://polyhaven.com/a/modern_wooden_cabinet",
+    "resolution": "8k",
+    "localPath": "originals/candidates/Poly Haven/modern_wooden_cabinet/modern_wooden_cabinet_8k.blend",
+    "glbPath": "library/furniture/modern_wooden_cabinet.glb",
+    "glbBytes": 386620
+  },
+  "outdoor_table_chair_set_01": {
+    "meshes": 3,
+    "triangles": 9828,
+    "materials": 3,
+    "images": 8,
+    "size": [
+      0.776,
+      0.859,
+      1.831
+    ],
+    "id": "outdoor_table_chair_set_01",
+    "name": "Outdoor Table Chair Set 01",
+    "sourceUrl": "https://polyhaven.com/a/outdoor_table_chair_set_01",
+    "resolution": "4k",
+    "localPath": "originals/candidates/Poly Haven/outdoor_table_chair_set_01/outdoor_table_chair_set_01_4k.blend",
+    "glbPath": "library/furniture/outdoor_table_chair_set_01.glb",
+    "glbBytes": 509868
+  },
+  "painted_wooden_chair_01": {
+    "meshes": 1,
+    "triangles": 724,
+    "materials": 2,
+    "images": 4,
+    "size": [
+      0.432,
+      0.956,
+      0.54
+    ],
+    "id": "painted_wooden_chair_01",
+    "name": "Painted Wooden Chair 01",
+    "sourceUrl": "https://polyhaven.com/a/painted_wooden_chair_01",
+    "resolution": "8k",
+    "localPath": "originals/candidates/Poly Haven/painted_wooden_chair_01/painted_wooden_chair_01_8k.blend",
+    "glbPath": "library/furniture/painted_wooden_chair_01.glb",
+    "glbBytes": 275356
+  },
+  "painted_wooden_sofa": {
+    "meshes": 1,
+    "triangles": 5826,
+    "materials": 1,
+    "images": 3,
+    "size": [
+      2.452,
+      1.281,
+      0.787
+    ],
+    "id": "painted_wooden_sofa",
+    "name": "Painted Wooden Sofa",
+    "sourceUrl": "https://polyhaven.com/a/painted_wooden_sofa",
+    "resolution": "4k",
+    "localPath": "originals/candidates/Poly Haven/painted_wooden_sofa/painted_wooden_sofa_4k.blend",
+    "glbPath": "library/furniture/painted_wooden_sofa.glb",
+    "glbBytes": 373156
+  },
+  "round_wooden_table_01": {
+    "meshes": 2,
+    "triangles": 8640,
+    "materials": 2,
+    "images": 5,
+    "size": [
+      1.399,
+      1.005,
+      1.399
+    ],
+    "id": "round_wooden_table_01",
+    "name": "Round Wooden Table 01",
+    "sourceUrl": "https://polyhaven.com/a/round_wooden_table_01",
+    "resolution": "8k",
+    "localPath": "originals/candidates/Poly Haven/round_wooden_table_01/round_wooden_table_01_8k.blend",
+    "glbPath": "library/furniture/round_wooden_table_01.glb",
+    "glbBytes": 186480
+  },
+  "small_wooden_table_01": {
+    "meshes": 1,
+    "triangles": 3410,
+    "materials": 2,
+    "images": 4,
+    "size": [
+      0.916,
+      0.533,
+      0.44
+    ],
+    "id": "small_wooden_table_01",
+    "name": "Small Wooden Table 01",
+    "sourceUrl": "https://polyhaven.com/a/small_wooden_table_01",
+    "resolution": "4k",
+    "localPath": "originals/candidates/Poly Haven/small_wooden_table_01/small_wooden_table_01_4k.blend",
+    "glbPath": "library/furniture/small_wooden_table_01.glb",
+    "glbBytes": 241152
+  },
+  "steel_frame_shelves_02": {
+    "meshes": 1,
+    "triangles": 4348,
+    "materials": 2,
+    "images": 4,
+    "size": [
+      0.593,
+      2.142,
+      0.502
+    ],
+    "id": "steel_frame_shelves_02",
+    "name": "Steel Frame Shelves 02",
+    "sourceUrl": "https://polyhaven.com/a/steel_frame_shelves_02",
+    "resolution": "8k",
+    "localPath": "originals/candidates/Poly Haven/steel_frame_shelves_02/steel_frame_shelves_02_8k.blend",
+    "glbPath": "library/furniture/steel_frame_shelves_02.glb",
+    "glbBytes": 267960
+  },
+  "vintage_cabinet_01": {
+    "meshes": 8,
+    "triangles": 61096,
+    "materials": 4,
+    "images": 8,
+    "size": [
+      2.022,
+      2.235,
+      0.67
+    ],
+    "id": "vintage_cabinet_01",
+    "name": "Vintage Cabinet 01",
+    "sourceUrl": "https://polyhaven.com/a/vintage_cabinet_01",
+    "resolution": "8k",
+    "localPath": "originals/candidates/Poly Haven/vintage_cabinet_01/vintage_cabinet_01_8k.blend",
+    "glbPath": "library/furniture/vintage_cabinet_01.glb",
+    "glbBytes": 705024
+  },
+  "wooden_display_shelves_01": {
+    "meshes": 4,
+    "triangles": 3174,
+    "materials": 2,
+    "images": 4,
+    "size": [
+      1.078,
+      1.556,
+      0.372
+    ],
+    "id": "wooden_display_shelves_01",
+    "name": "Wooden Display Shelves 01",
+    "sourceUrl": "https://polyhaven.com/a/wooden_display_shelves_01",
+    "resolution": "8k",
+    "localPath": "originals/candidates/Poly Haven/wooden_display_shelves_01/wooden_display_shelves_01_8k.blend",
+    "glbPath": "library/furniture/wooden_display_shelves_01.glb",
+    "glbBytes": 248348
+  },
+  "wooden_table_02": {
+    "meshes": 1,
+    "triangles": 196,
+    "materials": 2,
+    "images": 4,
+    "size": [
+      1.134,
+      0.8,
+      0.706
+    ],
+    "id": "wooden_table_02",
+    "name": "Wooden Table 02",
+    "sourceUrl": "https://polyhaven.com/a/wooden_table_02",
+    "resolution": "4k",
+    "localPath": "originals/candidates/Poly Haven/wooden_table_02/wooden_table_02_4k.blend",
+    "glbPath": "library/furniture/wooden_table_02.glb",
+    "glbBytes": 377276
+  }
+}
