@@ -136,28 +136,58 @@ export function createExcavation({
   blades.frustumCulled = false
   blades.receiveShadow = true
   sodGroup.add(blades)
+  // The remaining turf is always a prefix. Only the narrow strip at the
+  // grading edge changes height. Restore the entire exposed strip on rewind.
+  tufts.sort((a, b) => b.time - a.time)
+  const transforms = blades.instanceMatrix
+  transforms.setUsage(T.DynamicDrawUsage)
+  for (const [i, { x, z, yaw, size }] of tufts.entries()) {
+    tmpObj.position.set(x, -0.007, z)
+    tmpObj.rotation.set(0, yaw, 0)
+    tmpObj.scale.set(1, size, 1)
+    tmpObj.updateMatrix()
+    blades.setMatrixAt(i, tmpObj.matrix)
+  }
+  function remaining(p: number) {
+    let lo = 0, hi = tufts.length
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1
+      if (tufts[mid].time > p) lo = mid + 1
+      else hi = mid
+    }
+    return lo
+  }
+  let edge = tufts.length
   function gradeSurface(p: number) {
     pass.value = p
-    blades.count = 0
-    for (const { x, z, time, yaw, size } of tufts) {
-      if (p >= time) continue
-      tmpObj.position.set(x, -0.007, z)
-      tmpObj.rotation.set(0, yaw, 0)
-      tmpObj.scale.set(1, size * smooth(0, 0.002, time - p), 1)
-      tmpObj.updateMatrix()
-      blades.setMatrixAt(blades.count++, tmpObj.matrix)
+    blades.count = remaining(p)
+    const full = remaining(p + 0.002)
+    const first = Math.min(edge, full)
+    for (let i = first; i < blades.count; i++) {
+      const { size, time } = tufts[i]
+      // Rotation is solely around Y. Only the Y scale component changes.
+      transforms.array[i * 16 + 5] = size * smooth(0, 0.002, time - p)
     }
-    blades.instanceMatrix.needsUpdate = true
+    if (first < blades.count) {
+      transforms.addUpdateRange(first * 16, (blades.count - first) * 16)
+      transforms.needsUpdate = true
+    }
+    edge = full
   }
   // 2. Stationary topsoil bed + compacted subgrade floor + cut perimeter walls + stepped digging prisms
   // Subgrade floor sits fixed at y = -0.76 (top = -0.61), revealed as digging cells carve downward.
   const excavationFloor = box(plot, cutFloorMat, cutCx, -0.76, cutCz, cutW, 0.3, cutD)
   const cutWalls = new T.Group()
   plot.add(cutWalls)
-  box(cutWalls, soilMat, cutCx, -0.46, cutMaxZ, cutW + 0.2, 0.9, 0.18)
-  box(cutWalls, soilMat, cutCx, -0.46, cutMinZ, cutW + 0.2, 0.9, 0.18)
-  box(cutWalls, soilMat, cutMinX, -0.46, cutCz, 0.18, 0.9, cutD)
-  box(cutWalls, soilMat, cutMaxX, -0.46, cutCz, 0.18, 0.9, cutD)
+  const inset = 0.15
+  const slabW = cutW - 2 * inset
+  const slabD = cutD - 2 * inset
+  const endWalls: T.Mesh[] = []
+  const sideWalls: T.Mesh[] = []
+  for (const sign of [-1, 1]) {
+    endWalls.push(box(cutWalls, soilMat, cutCx, -0.46, cutCz + sign * cutD / 2, cutW, 0.9, 0.18))
+    sideWalls.push(box(cutWalls, soilMat, cutCx + sign * cutW / 2, -0.46, cutCz, 0.18, 0.9, cutD - 0.18))
+  }
 
   // Two passes of overlapping scoops in one continuous surface.
   const digGeo = new T.PlaneGeometry(cutW, cutD, isConstrained ? 64 : 110, isConstrained ? 68 : 118).rotateX(
@@ -233,6 +263,7 @@ export function createExcavation({
 
   // 3. Footings tracing the perimeter & interior load walls end-to-end
   const procFoundation = new T.Group()
+  procFoundation.name = 'strip footings'
   scene.add(procFoundation)
   interface FootingRun {
     mesh: T.Mesh
@@ -256,7 +287,7 @@ export function createExcavation({
     start: number,
     end: number,
   ) => {
-    const m = box(procFoundation, concreteMat, cx, -0.445, cz, w, 0.33, d)
+    const m = box(procFoundation, concreteMat, cx, -0.46, cz, w, 0.30, d)
     footingRuns.push({ mesh: m, cx, cz, w, d, axis, dir, start, end })
   }
   addFooting(cutCx, cutMaxZ - 0.5, cutW - 0.4, 0.8, 'x', 1, 0.2, 0.214)
@@ -267,25 +298,28 @@ export function createExcavation({
   addFooting(2.35, cutCz, 0.43, cutD - 1.8, 'z', -1, 0.226, 0.238)
   addFooting(0, 2.1, cutW - 1.8, 0.42, 'x', 1, 0.229, 0.24)
 
-  // Compacted base fills the gap between the excavated floor (-0.61) and slab (-0.28).
-  const baseFill = box(scene, cutFloorMat, cutCx, -0.445, cutCz, cutW, 0.33, cutD)
+  // Grade from the back of the cut toward the street. The finished bed sits
+  // 30 mm above the strips, so no two horizontal faces share a depth.
+  const bedGeo = new T.PlaneGeometry(cutW, cutD, 1, 64).rotateX(-Math.PI / 2)
+  const bed = bedGeo.attributes.position
+  const baseFill = mesh(scene, bedGeo, cutFloorMat, cutCx, 0, cutCz)
+  baseFill.name = 'compacted bed'
+  baseFill.castShadow = false
 
   // 4. Perimeter timber formwork boards & flowing liquid concrete pour
   const formwork = new T.Group()
   scene.add(formwork)
   const formBoards = [
-    box(formwork, '#9e744b', cutCx, -0.14, cutMinZ + 0.22, cutW - 0.42, 0.32, 0.06),
-    box(formwork, '#9e744b', cutCx, -0.14, cutMaxZ - 0.22, cutW - 0.42, 0.32, 0.06),
-    box(formwork, '#9e744b', cutMinX + 0.22, -0.14, cutCz, 0.06, 0.32, cutD - 0.42),
-    box(formwork, '#9e744b', cutMaxX - 0.22, -0.14, cutCz, 0.06, 0.32, cutD - 0.42),
+    box(formwork, '#9e744b', cutCx, -0.14, cutMinZ + inset - 0.03, slabW + 0.12, 0.32, 0.06),
+    box(formwork, '#9e744b', cutCx, -0.14, cutMaxZ - inset + 0.03, slabW + 0.12, 0.32, 0.06),
+    box(formwork, '#9e744b', cutMinX + inset - 0.03, -0.14, cutCz, 0.06, 0.32, slabD),
+    box(formwork, '#9e744b', cutMaxX - inset + 0.03, -0.14, cutCz, 0.06, 0.32, slabD),
   ]
 
   const pourUniforms = {
     pourFront: { value: 0 },
     cureT: { value: 0 },
   }
-  const slabW = cutW
-  const slabD = cutD
   const pourGeo = new T.BoxGeometry(slabW, 0.28, slabD, 44, 4, 48)
   const pourPos=pourGeo.attributes.position
   pourGeo.setAttribute('pourNoise',new T.Float32BufferAttribute(Array.from({length:pourPos.count},(_,i)=>earth(pourPos.getX(i)*.67,pourPos.getZ(i)*.72)),1))
@@ -298,7 +332,7 @@ export function createExcavation({
       shader.vertexShader.replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
-        vec2 slabUV = position.xz / vec2(${slabW.toFixed(1)}, ${slabD.toFixed(1)}) + .5;
+        vec2 slabUV = position.xz / vec2(${slabW.toFixed(3)}, ${slabD.toFixed(3)}) + .5;
         float surge = slabUV.x * .62 + slabUV.y * .38 + .085*(pourNoise-.5) + .024*sin(position.z*.85+position.x*.3);
         float diff = pourFront * 1.32 - surge;
         float fill = smoothstep(0., .19, diff);
@@ -329,6 +363,7 @@ export function createExcavation({
   concretePour.receiveShadow = true
 
   let lastSodProgress = -1
+  let lastFill = -1
 
   function update(progress: number) {
     sodGroup.visible = progress < 0.118
@@ -387,29 +422,43 @@ export function createExcavation({
     }
 
     // 3. Segmented trench footings + compacted gravel + formwork + viscous liquid pour
-    procFoundation.visible = progress >= 0.2
+    procFoundation.visible = progress >= 0.2 && progress < 0.25
     if (procFoundation.visible) {
       for (const r of footingRuns) {
         const t = easeInOut(r.start, r.end, progress)
         r.mesh.visible = t > 0.005
         if (!r.mesh.visible) continue
         if (r.axis === 'x') {
-          r.mesh.scale.set(Math.max(0.01, r.w * t), 0.33, r.d)
-          r.mesh.position.set(r.cx - r.dir * ((r.w * (1 - t)) / 2), -0.445, r.cz)
+          r.mesh.scale.x = Math.max(0.01, r.w * t)
+          r.mesh.position.x = r.cx - r.dir * ((r.w * (1 - t)) / 2)
         } else {
-          r.mesh.scale.set(r.w, 0.33, Math.max(0.01, r.d * t))
-          r.mesh.position.set(r.cx, -0.445, r.cz - r.dir * ((r.d * (1 - t)) / 2))
+          r.mesh.scale.z = Math.max(0.01, r.d * t)
+          r.mesh.position.z = r.cz - r.dir * ((r.d * (1 - t)) / 2)
         }
       }
     }
 
-    const fillT = easeOut3(T.MathUtils.clamp((progress - 0.236) / 0.014, 0, 1))
-    baseFill.visible = fillT > 0.01
-    baseFill.scale.y = 0.33
-    baseFill.position.y = -0.775 + 0.33 * fillT
+    const fillT = T.MathUtils.clamp((progress - 0.238) / 0.012, 0, 1)
+    baseFill.visible = fillT > 0
+    if (baseFill.visible && fillT !== lastFill) {
+      for (let i = 0; i < bed.count; i++) {
+        const along = bed.getZ(i) / cutD + 0.5
+        bed.setY(i, -0.64 + 0.36 * smooth(along, along + 0.2, fillT * 1.2))
+      }
+      bed.needsUpdate = true
+      bedGeo.computeVertexNormals()
+      lastFill = fillT
+    }
 
     const formIn = easeOut3(T.MathUtils.clamp((progress - 0.238) / 0.015, 0, 1))
     const formOut = easeInOut(0.312, 0.336, progress)
+    // Keep the cut behind the timber, then backfill the space it leaves.
+    const wallDepth = 2 * (inset - 0.06 * (1 - formOut))
+    for (const wall of endWalls) wall.scale.z = wallDepth
+    for (const wall of sideWalls) {
+      wall.scale.x = wallDepth
+      wall.scale.z = cutD - wallDepth
+    }
     formwork.visible = formIn > 0.01 && formOut < 0.99
     if (formwork.visible) {
       for (let i = 0; i < formBoards.length; i++) {
@@ -430,6 +479,7 @@ export function createExcavation({
     geo.dispose()
     mat.dispose()
     digGeo.dispose()
+    bedGeo.dispose()
     clodGeo.dispose()
     clodMat.dispose()
     pourGeo.dispose()

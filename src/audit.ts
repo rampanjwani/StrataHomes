@@ -76,7 +76,7 @@ dracoLoader.setDecoderPath('./draco/')
 const loader = new GLTFLoader()
 loader.setDRACOLoader(dracoLoader)
 loader.load(
-  location.search.includes('original') ? './library/houses/american-house.glb' : './models/american-1024.glb',
+  import.meta.env.DEV && location.search.includes('original') ? './library/houses/american-house.glb' : './models/american-1024.glb',
   (gltf) => {
     const root = gltf.scene
     // Compute raw box

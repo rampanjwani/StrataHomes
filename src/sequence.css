@@ -1,0 +1,384 @@
+/* One viewport for the story and one for the closing composition. */
+html:has(.app),
+body:has(.app) {
+  overflow: hidden;
+  overscroll-behavior: none;
+  scrollbar-width: none;
+}
+.app,
+.app .scroll-sequence,
+.app .sticky-viewport {
+  height: 100dvh;
+}
+.app .scroll-sequence {
+  touch-action: pan-x pinch-zoom;
+}
+.step-controls {
+  position: absolute;
+  z-index: 17;
+  bottom: 2.4dvh;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+  white-space: nowrap;
+}
+.step-controls button,
+.closing-section footer button {
+  border: 0;
+  font: 600 13px var(--font-sans);
+  color: #ffe7b7;
+  cursor: pointer;
+  background: none;
+}
+.step-controls button {
+  min-height: 36px;
+  padding: 7px 16px;
+  background: #101916b8;
+  border: 1px solid #e8d6ab70;
+  border-radius: 24px;
+}
+.step-controls button:hover,
+.closing-section footer button:hover {
+  color: white;
+  background: #ffffff24;
+}
+.app[data-ending='true'] .topbar {
+  padding-block: clamp(10px, 2.4dvh, 26px);
+}
+.app .closing-section {
+  color: #fff9eb;
+  border: 0;
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  padding: clamp(68px, 10dvh, 110px) 6vw 0;
+  min-height: 0;
+  background:
+    linear-gradient(90deg, #08161494, transparent 50%, #08161450),
+    linear-gradient(0deg, #07100fca, transparent 30%);
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+.app[data-ending='true'] .closing-section {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+.app[data-ending='true']
+  .sticky-viewport
+  > :is(.caption-card, .film-progress, .progress-rail, .step-controls, .webgl-fallback) {
+  opacity: 0 !important;
+}
+.app .closing-inner {
+  max-width: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  width: min(100%, 1310px);
+  min-height: 0;
+  align-items: center;
+  gap: clamp(48px, 14vw, 260px);
+  background: none;
+  padding: 0;
+}
+.closing-info {
+  min-width: 0;
+}
+.closing-info .caption-step {
+  margin: 0;
+}
+.app .closing-info h2 {
+  font-size: clamp(32px, min(4.75vw, 7.3dvh), 82px);
+  margin: 2.1dvh 0 3dvh;
+}
+.app .practice {
+  color: #e8e8e1;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1dvh;
+  padding: 0;
+}
+.app .practice article {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.35vw;
+  padding: clamp(10px, 2dvh, 24px) 1.6vw;
+  border: 1px solid #f5e5c530;
+  background: #10211fcd;
+  border-radius: 4px;
+}
+
+.app .practice h3,
+.app .enquiry-form h3 {
+  margin: 0;
+  font: 400 clamp(21px, 3dvh, 34px)/1.05 var(--font-serif);
+  letter-spacing: -0.025em;
+}
+.app .practice p {
+  font-size: clamp(12px, 1.65dvh, 16px);
+  line-height: 1.4;
+  margin: 5px 0 0;
+}
+.app .enquiry-form {
+  color: #fff9eb;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(9px, 1.8dvh, 20px) 14px;
+  width: 100%;
+  padding: clamp(16px, 3.5dvh, 42px);
+  background: #101a18d9;
+  border-radius: 5px;
+}
+.app .enquiry-form > * {
+  grid-column: 1/-1;
+}
+.app .enquiry-form label:nth-of-type(-n + 2) {
+  grid-column: auto;
+}
+.app .enquiry-form label {
+  gap: 5px;
+  font-size: 13px;
+  min-width: 0;
+}
+.app .enquiry-form :is(input, select, textarea) {
+  padding: clamp(7px, 1.15dvh, 13px) 10px;
+  color: #fffcf6;
+  font-size: 14px;
+}
+.app .enquiry-form textarea {
+  height: clamp(52px, 10dvh, 124px);
+  resize: none;
+}
+.enquiry-form small {
+  font-size: 12px;
+  color: #d1d2ca;
+  line-height: 1.35;
+}
+.app .enquiry-form .btn-solid {
+  padding: clamp(9px, 1.4dvh, 16px);
+}
+.app .enquiry-form p {
+  margin: 0;
+  font-size: 12px;
+}
+.closing-section footer {
+  display: flex;
+  align-items: center;
+  gap: 2vw;
+  border-top: 1px solid #e5d9b947;
+  padding: max(1.9dvh, 10px) 0;
+  font-size: 13px;
+}
+.closing-section footer > span {
+  margin-right: auto;
+}
+@media (max-width: 400px) {
+  .closing-section footer .back-detail {
+    display: none;
+  }
+}
+.closing-section footer button {
+  padding: 6px 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app .topbar {
+    transition: padding 0.4s ease;
+  }
+  .app .sticky-viewport > :is(.caption-card, .film-progress, .progress-rail, .step-controls, .webgl-fallback) {
+    transition: opacity 0.25s ease;
+  }
+  .app .closing-section {
+    transition:
+      opacity 0.32s ease,
+      visibility 0s 0.32s;
+  }
+  .app[data-ending='true'] .closing-section {
+    transition-delay: 0s;
+  }
+  .closing-section :is(.practice article, .closing-info h2, .enquiry-form, footer) {
+    opacity: 0;
+    transform: translateY(16px);
+    transition:
+      opacity 0.22s ease,
+      transform 0.32s ease;
+  }
+  .app[data-ending='true'] .closing-section :is(.practice article, .closing-info h2, .enquiry-form, footer) {
+    opacity: 1;
+    transform: translateY(0);
+    transition:
+      opacity 0.42s ease var(--reveal, 0.08s),
+      transform 0.54s cubic-bezier(0.2, 0.75, 0.15, 1) var(--reveal, 0.08s);
+  }
+  .practice article:nth-child(1) {
+    --reveal: 0.14s;
+  }
+  .practice article:nth-child(2) {
+    --reveal: 0.21s;
+  }
+  .practice article:nth-child(3) {
+    --reveal: 0.28s;
+  }
+  .closing-section .enquiry-form {
+    --reveal: 0.34s;
+  }
+  .closing-section footer {
+    --reveal: 0.42s;
+  }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .app .closing-section {
+    padding: 64px 5vw 0;
+  }
+  .app .closing-inner {
+    grid-template-columns: 1fr;
+    align-content: center;
+    gap: 1.9dvh;
+  }
+  .app .closing-info h2 {
+    margin: 1dvh 0 1.4dvh;
+    font-size: clamp(29px, 8vw, 44px);
+  }
+  .app .practice {
+    gap: 0.55dvh;
+  }
+  .app .practice article {
+    padding: 1dvh 3vw;
+    gap: 3vw;
+  }
+  .app .practice p {
+    margin-top: 2px;
+    line-height: 1.25;
+    font-size: 12px;
+  }
+  .app .practice h3 {
+    font-size: 19px;
+  }
+  .app .enquiry-form {
+    gap: 1.1dvh 10px;
+    padding: 1.7dvh 3vw;
+  }
+  .app .enquiry-form :is(input, select, textarea) {
+    font-size: 16px;
+    padding: 6px;
+  }
+  .app .enquiry-form textarea {
+    height: 6.4dvh;
+  }
+  .app .enquiry-form label {
+    font-size: 12px;
+    gap: 2px;
+  }
+  .closing-section footer,
+  .closing-section footer button {
+    font-size: 11px;
+  }
+  .closing-section footer {
+    padding: 1.2dvh 0;
+  }
+  .step-controls {
+    left: 5vw;
+    transform: none;
+  }
+  .app .caption-card.align-left {
+    bottom: 12dvh;
+  }
+}
+@media (max-width: 760px) and (max-height: 780px) and (orientation: portrait) {
+  .app .practice p {
+    display: none;
+  }
+  .app .practice article {
+    padding: 1.1dvh 3vw;
+  }
+}
+@media (max-width: 760px) and (max-height: 660px) and (orientation: portrait) {
+  .app .practice {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .app .practice article {
+    align-items: center;
+    text-align: center;
+    justify-content: center;
+    padding: 6px 3px;
+  }
+  .app .practice h3 {
+    font-size: 16px;
+  }
+  .closing-info .caption-step {
+    display: none;
+  }
+  .app .enquiry-form small,
+  .closing-section footer,
+  .closing-section footer button {
+    font-size: 10px;
+  }
+}
+@media (max-height: 655px) and (orientation: landscape) {
+  .app .closing-section {
+    padding: 55px 4vw 0;
+  }
+  .app .closing-inner {
+    gap: 3vw;
+    grid-template-columns: 1fr 1.23fr;
+  }
+  .app .enquiry-form {
+    padding: 2dvh 1.4vw;
+    gap: 1.15dvh 9px;
+  }
+  .app .enquiry-form label {
+    font-size: 11px;
+    gap: 2px;
+  }
+  .app .enquiry-form :is(input, select, textarea) {
+    padding: 5px;
+    font-size: 12px;
+  }
+  .app .enquiry-form small,
+  .app .enquiry-form p {
+    font-size: 10px;
+  }
+  .app .practice article {
+    padding: 1.5dvh 1.3vw;
+  }
+  .app .closing-info h2 {
+    margin: 1.6dvh 0;
+  }
+  .closing-section footer {
+    padding: 0.6dvh 0;
+  }
+  .step-controls {
+    bottom: 1.4dvh;
+  }
+  .app .caption-card.align-left {
+    bottom: 13dvh;
+  }
+}
+@media (max-height: 495px) and (orientation: landscape) {
+  .app .practice p,
+  .closing-info .caption-step {
+    display: none;
+  }
+  .app .enquiry-form label {
+    grid-column: auto;
+  }
+  .app .enquiry-form textarea {
+    height: 29px;
+  }
+  .app .enquiry-form .btn-solid {
+    padding: 6px;
+    font-size: 12px;
+  }
+  .app .closing-info h2 {
+    font-size: 26px;
+  }
+  .app .practice h3,
+  .app .enquiry-form h3 {
+    font-size: 18px;
+  }
+  .app .progress-rail {
+    top: 54%;
+  }
+}

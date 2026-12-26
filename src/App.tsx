@@ -1,9 +1,10 @@
-import { scrollAt, progressAt, travelLength } from './travel'
-import { useEffect, useMemo, useRef, useState } from 'react'
-import gsap from 'gsap'
-import { ASSET_CREDITS, BRAND, STORY_BEATS } from './content'
+import { Services } from './Services'
+import { chapterNavigation } from './chapters'
+import { useEffect, useRef, useState } from 'react'
+import { ASSET_CREDITS, BRAND, STORY_BEATS as beats } from './content'
 import type { HouseAudit } from './house'
-import { mountVillaScene, type SceneController } from './scene'
+import type { SceneController } from './scene'
+import { openWalkthrough } from './openWalkthrough'
 
 declare global {
   interface Window {
@@ -11,29 +12,62 @@ declare global {
   }
 }
 
+const sections = [
+  ['arrival', 'Site planning'],
+  ['footings', 'Construction'],
+  ['entry', 'Interiors'],
+  ['closing', 'Finished home'],
+].map(([id, label]) => ({ label, beat: beats.find((beat) => beat.id === id)! }))
+
 export default function App() {
   const stageRef = useRef<HTMLDivElement>(null)
-  const scrollWrapRef = useRef<HTMLDivElement>(null)
+  const navigation = useRef<ReturnType<typeof chapterNavigation> | null>(null)
+  const [closing, setClosing] = useState(false)
   const controllerRef = useRef<SceneController | null>(null)
 
-  const [progress, setProgress] = useState(0)
+  const [activeBeat, setBeat] = useState(beats[0])
+  const [atStart, setAtStart] = useState(true)
+  const caption = useRef<HTMLElement>(null)
+  const line = useRef<HTMLDivElement>(null)
+  const currentProgress = useRef(0)
   const [webglError, setWebglError] = useState<string | null>(null)
   const [auditOpen, setAuditOpen] = useState(false)
   const [creditsOpen, setCreditsOpen] = useState(false)
   const [wallHidden, setWallHidden] = useState(false)
   const [audit, setAudit] = useState<HouseAudit | null>(null)
 
-  // Demo enquiry form state (local only — never sent or stored)
-  const [name, setName] = useState('')
-  const [email, setEmail] = useState('')
-  const [projectType, setProjectType] = useState('Custom Residence')
-  const [message, setMessage] = useState('')
-  const [formError, setFormError] = useState<string | null>(null)
-  const [formSubmitted, setFormSubmitted] = useState(false)
-
   useEffect(() => {
+    if (!stageRef.current) return
     const el = stageRef.current
-    if (!el) return
+
+    // Only chapter changes need a React update. Keep the continuous fade
+    // and progress transform on the compositor, outside the component tree.
+    let displayed = beats[0]
+    function setProgress(progress: number) {
+      const activeBeat = beats.find((b) => progress < b.range[1]) ?? beats[beats.length - 1]
+      if (displayed !== activeBeat) {
+        displayed = activeBeat
+        setBeat(activeBeat)
+      }
+      if ((currentProgress.current === 0) !== (progress === 0)) setAtStart(progress === 0)
+      currentProgress.current = progress
+      const [start, finish] = activeBeat.range
+      const peak = activeBeat.jumpProgress
+      // Let captions clear before entering a connecting passage.
+      const textStart = peak >= 0.742 ? Math.max(start, peak - 0.004) : start
+      const textEnd = peak >= 0.742 && peak < 0.926 ? Math.min(finish, peak + 0.004) : finish
+      const edge =
+        progress < peak ? (progress - textStart) / (peak - textStart) : (textEnd - progress) / (textEnd - peak)
+      const fade = Math.max(0, Math.min(1, (edge - 0.1) / 0.55))
+      const visibility = activeBeat.id === 'closing' && progress >= peak ? 1 : fade * fade * (3 - 2 * fade)
+
+      if (caption.current) {
+        caption.current.style.opacity = String(visibility)
+        caption.current.style.transform = 'translateY(' + (1 - visibility) * 16 + 'px)'
+        caption.current.dataset.betweenRooms = String(progress < textStart || progress > textEnd)
+      }
+      if (line.current) line.current.style.transform = 'scaleX(' + progress + ')'
+    }
 
     let ctrl: SceneController | undefined
     const inFrame = window.parent !== window
@@ -45,26 +79,44 @@ export default function App() {
         )
       }
     }
-    signalParent('ash-progress')
+    // Only the surviving StrictMode mount should claim the prepared worker.
+    let cancelled = false
+    queueMicrotask(startScene)
+    async function startScene() {
+      if (cancelled) return
+      signalParent('ash-progress')
 
-    try {
-      ctrl = mountVillaScene(
-        el,
-        (loadedAudit) => {
-          setAudit(loadedAudit)
-          requestAnimationFrame(() => signalParent('ash-ready'))
-        },
-        (p) => setProgress(p),
-        () => {
-          signalParent('ash-failed')
-          setWebglError('The house could not be loaded. Please reload to retry.')
-        },
-      )
-    } catch (err) {
-      signalParent('ash-failed')
-      setWebglError(err instanceof Error ? err.message : 'WebGL is unavailable on this device.')
+      try {
+        ctrl = await openWalkthrough(
+          el,
+          (loadedAudit) => {
+            controls.resume()
+            setAudit(loadedAudit)
+            requestAnimationFrame(() => signalParent('ash-ready'))
+          },
+          (p) => setProgress(p),
+          () => {
+            controls.resume()
+            signalParent('ash-failed')
+            setWebglError('The house could not be loaded. Please reload to retry.')
+          },
+        )
+      } catch (err) {
+        controls.resume()
+        signalParent('ash-failed')
+        setWebglError(err instanceof Error ? err.message : 'WebGL is unavailable on this device.')
+      }
+
+      if (cancelled) {
+        ctrl?.dispose()
+        return
+      }
+      if (typeof ctrl !== 'undefined') {
+        controllerRef.current = ctrl
+        window.__villa = ctrl
+        setAudit(ctrl.getAudit())
+      }
     }
-
     const onEsc = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setCreditsOpen(false)
@@ -76,97 +128,26 @@ export default function App() {
     }
     window.addEventListener('keydown', onEsc)
 
-    if (typeof ctrl !== 'undefined') {
-      controllerRef.current = ctrl
-      window.__villa = ctrl
-      setAudit(ctrl.getAudit())
-    }
-
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-    // Drive a paused GSAP timeline from the current layout. A viewport resize
-    // must not leave a scrub tween tied to the previous scroll range.
-    const wrap = scrollWrapRef.current!
-    const playhead = { p: 0 }
-    const timeline = gsap.to(playhead, {
-      p: 1,
-      duration: 1,
-      paused: true,
-      ease: 'none',
-      onUpdate() {
-        const p = progressAt(playhead.p)
-        if (ctrl) ctrl.setProgress(p)
-        else setProgress(p)
-      },
-    })
-    let raf = 0,
-      lastFrame = 0,
-      target = 0
-    function advance(now: number) {
-      raf = 0
-      const dt = Math.max(1, now - lastFrame)
-      lastFrame = now
-      const v = target + (timeline.progress() - target) * Math.exp(-dt / 80)
-      if (Math.abs(v - target) < 0.000035) timeline.progress(target)
-      else {
-        timeline.progress(v)
-        raf = requestAnimationFrame(advance)
-      }
-    }
-    function sync() {
-      const range = Math.max(1, wrap.offsetHeight - innerHeight)
-      const next = gsap.utils.clamp(0, 1, -wrap.getBoundingClientRect().top / range)
-      if (next === target) return
-      target = next
-      if (reducedMotion) timeline.progress(target)
-      else if (!raf) {
-        lastFrame = performance.now()
-        raf = requestAnimationFrame(advance)
-      }
-    }
-    window.addEventListener('scroll', sync, { passive: true })
-    window.addEventListener('resize', sync)
-    sync()
+    const controls = chapterNavigation(
+      (p, moving, now) => (ctrl ? ctrl.setProgress(p, moving, now) : setProgress(p)),
+      setClosing,
+      true,
+    )
+    navigation.current = controls
     return () => {
+      cancelled = true
       window.removeEventListener('keydown', onEsc)
-      window.removeEventListener('scroll', sync)
-      window.removeEventListener('resize', sync)
-      cancelAnimationFrame(raf)
-      timeline.kill()
+      controls.dispose()
+      navigation.current = null
       delete window.__villa
       ctrl?.dispose()
       controllerRef.current = null
     }
   }, [])
 
-  const activeBeat = useMemo(() => {
-    for (const beat of STORY_BEATS) {
-      if (progress >= beat.range[0] && progress <= beat.range[1]) return beat
-    }
-    return STORY_BEATS[STORY_BEATS.length - 1]
-  }, [progress])
-
-  const [start, finish] = activeBeat.range
-  const peak = activeBeat.jumpProgress
-  const textStart = activeBeat.id === 'suite' ? 0.889 : start
-  const textEnd = activeBeat.id === 'suite' ? 0.899 : activeBeat.id === 'kitchen' ? 0.865 : finish
-  const edge =
-    progress < peak ? (progress - textStart) / (peak - textStart) : (textEnd - progress) / (textEnd - peak)
-  const fade = Math.max(0, Math.min(1, (edge - 0.1) / 0.55))
-  const visibility = activeBeat.id === 'closing' && progress >= peak ? 1 : fade * fade * (3 - 2 * fade)
-
-  const jumpToProgress = (target: number) => {
-    const wrap = scrollWrapRef.current
-    if (!wrap) return
-    const total = wrap.scrollHeight - window.innerHeight
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    window.scrollTo({
-      top: Math.max(0, Math.min(total, total * scrollAt(target))),
-      behavior: reduced ? 'auto' : 'smooth',
-    })
-    if (reduced) {
-      controllerRef.current?.setProgress(target)
-    }
+  function jumpToProgress(p: number) {
+    const index = beats.findIndex((b) => p >= b.range[0] && p < b.range[1])
+    navigation.current?.go(Math.max(0, index), true)
   }
 
   const toggleTestWall = () => {
@@ -177,19 +158,8 @@ export default function App() {
     setWallHidden(next)
   }
 
-  const handleEnquirySubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!name.trim() || !email.trim() || !email.includes('@')) {
-      setFormError('Please enter your name and a valid email address.')
-      setFormSubmitted(false)
-      return
-    }
-    setFormError(null)
-    setFormSubmitted(true)
-  }
-
   return (
-    <div className="app">
+    <div className="app" data-ending={closing}>
       <header className="topbar">
         <div className="brand">
           <svg
@@ -208,80 +178,50 @@ export default function App() {
           </div>
         </div>
         <nav className="topbar-actions" aria-label="Primary actions">
-          <button className="btn-ghost chapter" onClick={() => jumpToProgress(0.167)}>
+          <button className="btn-ghost chapter" onClick={() => jumpToProgress(sections[1].beat.jumpProgress)}>
             Construction
           </button>
-          <button className="btn-ghost chapter" onClick={() => jumpToProgress(0.726)}>
+          <button className="btn-ghost tour-mode" onClick={() => jumpToProgress(sections[2].beat.jumpProgress)}>
             Interiors
           </button>
-          <button type="button" className="btn-ghost" onClick={() => setCreditsOpen(true)}>
-            Credits
-          </button>
-          <a className="btn-ghost" href="./library.html">
-            Library
-          </a>
-          <button
-            type="button"
-            className="btn-solid"
-            onClick={() =>
-              document.querySelector('#enquire')?.scrollIntoView({
-                behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-              })
-            }
-          >
+          <button type="button" className="btn-solid" onClick={() => navigation.current?.go(beats.length, true)}>
             Enquire
           </button>
         </nav>
       </header>
 
-      <div ref={scrollWrapRef} className="scroll-sequence" style={{ height: `${(travelLength + 1) * 100}vh` }}>
+      <div className="scroll-sequence" inert={closing}>
         <div className="sticky-viewport">
           {webglError ? (
             <div className="webgl-fallback" role="alert">
               <h2>Interactive 3D view unavailable</h2>
               <p>{webglError}</p>
-              <p>You can still review the building stages, asset credits, and local enquiry form below.</p>
+              <p>Select Enquire to explore our services and prepare your project details.</p>
             </div>
           ) : (
             <div ref={stageRef} className="canvas-host" aria-label="3D architectural construction scene" />
           )}
 
           {/* Active stage caption */}
-          <aside
-            style={{
-              opacity: visibility,
-              transform: 'translateY(' + (1 - visibility) * 16 + 'px)',
-            }}
-            data-between-rooms={progress < textStart || progress > textEnd}
-            className={`caption-card align-${activeBeat.align ?? 'left'}`}
-            aria-live="polite"
-          >
+          <aside ref={caption} className={`caption-card align-${activeBeat.align ?? 'left'}`} aria-live="polite">
             <p className="caption-step">{activeBeat.stepLabel}</p>
             <h1>{activeBeat.title}</h1>
             <p className="caption-body">{activeBeat.body}</p>
           </aside>
 
-          <div
-            className="film-progress"
-            aria-hidden="true"
-            style={{ transform: 'scaleX(' + progress + ')' }}
-          />
-          <div className="counter" aria-hidden="true">
-            {activeBeat.stepLabel.slice(0, 2)} <span>/ {STORY_BEATS.length}</span>
-          </div>
-          <nav className="progress-rail" aria-label="Construction stages">
-            <div className="rail-track">
-              <div className="rail-fill" style={{ height: `${progress * 100}%` }} />
-            </div>
-            {STORY_BEATS.map((beat) => {
-              const active = beat.id === activeBeat.id
+          <div ref={line} className="film-progress" aria-hidden="true" style={{ transform: 'scaleX(0)' }} />
+          <nav className="progress-rail" aria-label="Tour sections">
+            {sections.map(({ beat, label }, i) => {
+              const active =
+                activeBeat.range[0] >= beat.range[0] &&
+                activeBeat.range[0] < (sections[i + 1]?.beat.range[0] ?? Infinity)
               return (
                 <button
                   key={beat.id}
                   type="button"
                   className={`rail-dot ${active ? 'is-active' : ''}`}
-                  title={beat.title}
-                  aria-label={`Jump to ${beat.stepLabel} · ${beat.title}`}
+                  title={label}
+                  aria-label={`Jump to ${label}`}
                   aria-current={active ? 'step' : undefined}
                   onClick={() => jumpToProgress(beat.jumpProgress)}
                 />
@@ -300,7 +240,7 @@ export default function App() {
               </div>
               <p className="audit-badge">
                 {audit.sourceStatus === 'american-glb'
-                  ? 'Active: American House by AleixoAlonso · Modular House 15 furnishings'
+                  ? 'Active: American House by AleixoAlonso · Modular House 15 furnishings and landscaping'
                   : 'Temporary placeholder active'}
               </p>
               <dl className="audit-grid">
@@ -319,7 +259,7 @@ export default function App() {
                   {audit.entranceClearance.width}m × {audit.entranceClearance.height}m
                 </dd>
                 <dt>Progress</dt>
-                <dd>{Math.round(progress * 100)}%</dd>
+                <dd>{Math.round(currentProgress.current * 100)}%</dd>
               </dl>
               <div className="audit-actions">
                 <button type="button" className="btn-solid" onClick={toggleTestWall}>
@@ -337,94 +277,32 @@ export default function App() {
             </section>
           )}
 
-          <div className="scroll-hint" style={{ opacity: progress < 0.04 ? 1 : 0 }}>
-            Scroll to explore ↓
+          <div className="step-controls">
+            {!atStart && (
+              <button aria-label="Previous chapter" onClick={() => navigation.current?.step(-1)}>
+                ↑
+              </button>
+            )}
+            <button onClick={() => navigation.current?.step(1)}>
+              {atStart ? 'Begin the tour' : activeBeat.id === 'closing' ? 'Services & enquiry' : 'Next'} ↓
+            </button>
           </div>
         </div>
       </div>
 
       {/* Closing local-only demo enquiry section */}
-      <section className="closing-section" id="enquire">
-        <div className="practice">
-          <article>
-            <h3>Site planning</h3>We map the slope, track the sun and choose which views each room will frame.
-          </article>
-          <article>
-            <h3>Construction</h3>One team oversees the work from the concrete pour to the final roof tile.
-          </article>
-          <article>
-            <h3>Interiors</h3>We design the joinery, lighting and finishes around how you use each room.
-          </article>
-        </div>
-        <div className="closing-inner">
-          <div>
-            <p className="caption-step">Strata Homes · Project enquiry</p>
-            <h2>Where will you build?</h2>
-            <p className="closing-copy">
-              Tell us about your land and the home you have in mind.
-              <small>
-                Strata Homes is fictional. This demo checks your brief in your browser without sending or
-                saving it.
-              </small>
-            </p>
-            <button type="button" className="btn-ghost" onClick={() => jumpToProgress(0)}>
-              ↑ Replay from bare ground
-            </button>
-          </div>
-
-          <form className="enquiry-form" onSubmit={handleEnquirySubmit} noValidate>
-            <label>
-              Full name
-              <input
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Alex Morgan"
-                required
-              />
-            </label>
-            <label>
-              Email address
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="alex@example.com"
-                required
-              />
-            </label>
-            <label>
-              Project type
-              <select value={projectType} onChange={(e) => setProjectType(e.target.value)}>
-                <option>Custom Residence</option>
-                <option>Full Renovation</option>
-                <option>Architectural Feasibility</option>
-              </select>
-            </label>
-            <label>
-              Project notes
-              <textarea
-                rows={3}
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                placeholder="Tell us about your site and timeline…"
-              />
-            </label>
-            {formError && (
-              <p className="form-error" role="alert">
-                {formError}
-              </p>
-            )}
-            {formSubmitted && (
-              <p className="form-success" role="status">
-                Your brief is ready. This demo keeps it on this page only.
-              </p>
-            )}
-            <button type="submit" className="btn-solid">
-              Validate Demo Enquiry
-            </button>
-          </form>
-        </div>
+      <section inert={!closing} className="closing-section" id="enquire" aria-label="Services and enquiry">
+        <Services />
+        <footer>
+          <span>© Strata Homes</span>
+          <button type="button" aria-haspopup="dialog" onClick={() => setCreditsOpen(true)}>
+            Credits
+          </button>
+          <button onClick={() => navigation.current?.step(-1)}>
+            ↑ Back<span className="back-detail"> to the house</span>
+          </button>
+          <button onClick={() => jumpToProgress(0)}>Replay tour ↺</button>
+        </footer>
       </section>
 
       {creditsOpen && (
@@ -441,16 +319,13 @@ export default function App() {
               onClick={() => {
                 setCreditsOpen(false)
                 setAuditOpen(true)
-                if (window.scrollY > (scrollWrapRef.current?.offsetHeight ?? 0) - innerHeight)
-                  jumpToProgress(0.68)
+                if (closing) jumpToProgress(0.68)
               }}
             >
               Model details
             </button>{' '}
             {window.parent === window && <a href="./audit.html">Inspect model</a>}
-            <p>
-              Strata Homes is a fictional portfolio project. No endorsement by the asset creators is implied.
-            </p>
+            <p>Strata Homes is a fictional portfolio project. No endorsement by the asset creators is implied.</p>
             <a href="./notices.txt" target="_blank" rel="noreferrer">
               Software, font and asset notices
             </a>

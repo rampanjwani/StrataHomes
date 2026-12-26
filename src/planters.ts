@@ -2,10 +2,7 @@ import * as T from 'three'
 import { mesh, seeded } from './parts'
 
 // Static pottery and leaves are merged into the existing room batches.
-export function planters(root: T.Object3D, extras: T.Group, compact: boolean) {
-  root.traverse((node) => {
-    if (node.userData.name === 'Plant C.154' || /^Plant_C154/.test(node.name)) node.visible = false
-  })
+export function planters(extras: T.Group, compact: boolean) {
   const clay = new T.MeshStandardMaterial({ color: '#b38a69', roughness: 0.63 })
   const soil = new T.MeshStandardMaterial({ color: '#281d14', roughness: 1 })
   const foliage = new T.MeshStandardMaterial({ side: T.DoubleSide, vertexColors: true, roughness: 0.53 })
@@ -27,21 +24,27 @@ export function planters(root: T.Object3D, extras: T.Group, compact: boolean) {
     [0, 0.23],
   ].map(([x, y]) => new T.Vector2(x, y))
   const random = seeded(4742)
-  for (const [x, z, size] of [
-    [-4.83, 4.61, 0.95],
+  for (const [x, z, size, base = 0.64] of [
+    [-4.98, 4.49, 0.82],
     [-4.74, -2.18, 1.12],
-    [5.15, -3.94, 1],
+    [-8.49, 3.69, 1.12],
     [0.54, 3.86, 0.97],
     [-5.04, 7.91, 0.88],
     [-0.35, 7.91, 1.03],
+    [-3.29, -6.09, 1.84, 0.15],
+    [-3.77, -6.31, 1.06, 0.15],
+    [0.12, -6.18, 1.58, 0.15],
+    [3.84, -10.43, 1.88, 0.15],
+    [3.2, -10.57, 1.33, 0.15],
+    [-4.88, -10.5, 1.69, 0.15],
   ]) {
-    mesh(extras, new T.LatheGeometry(profile, compact ? 24 : 40), clay, x, 0.64, z).scale.setScalar(size)
+    mesh(extras, new T.LatheGeometry(profile, compact ? 24 : 40), clay, x, base, z).scale.setScalar(size)
     mesh(
       extras,
       new T.CylinderGeometry(0.154, 0.146, 0.04, 24),
       soil,
       x,
-      0.64 + 0.28 * size,
+      base + 0.28 * size,
       z,
     ).scale.setScalar(size)
     const xyz: number[] = [],
@@ -79,6 +82,6 @@ export function planters(root: T.Object3D, extras: T.Group, compact: boolean) {
     g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
     g.setIndex(ix)
     g.computeVertexNormals()
-    mesh(extras, g, foliage, x, 0.64, z).scale.setScalar(size)
+    mesh(extras, g, foliage, x, base, z).scale.setScalar(size)
   }
 }

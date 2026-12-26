@@ -91,7 +91,7 @@ export function plant(
 
   // Project one rounded crown per tree. Shadow passes face the light.
   const forest = new T.MeshStandardMaterial({
-    map: map('woodland'),
+    map: map('bank_trees'),
     alphaTest: 0.36,
     side: T.DoubleSide,
     roughness: 1,
@@ -102,8 +102,8 @@ export function plant(
         '#include <uv_vertex>',
         `
       #include <uv_vertex>
-      float variant=step(0.,instanceMatrix[0].x);
-      vMapUv.x=(variant+uv.x)*.5;
+      float variant=floor(fract(sin(dot(instanceMatrix[3].xz,vec2(12.13,78.7)))*4375.)*8.);
+      vMapUv=(vec2(mod(variant,4.),floor(variant/4.))+mix(vec2(.008),vec2(.992),uv))*vec2(.25,.5);
     `,
       )
       .replace(
@@ -124,7 +124,7 @@ export function plant(
       '#include <normal_fragment_begin>',
       `
       #include <normal_fragment_begin>
-      vec2 disc=vec2(fract(vMapUv.x*2.)-.5,vMapUv.y-.44)*1.88;
+      vec2 disc=vec2(fract(vMapUv.x*4.)-.5,fract(vMapUv.y*2.)-.44)*1.88;
       normal=normalize(vec3(disc.x,disc.y+.23,sqrt(max(.06,1.-dot(disc,disc)))));
     `,
     )
@@ -277,9 +277,9 @@ export function plant(
     const hoodPoses: T.Matrix4[] = []
     const hoodColors: T.Color[] = []
 
-    const pushTree = (x: number, z: number, sx: number, sy: number, rotY: number, isHood: boolean) => {
+    const pushTree = (x: number, z: number, sx: number, sy: number, rotY: number, isHood: boolean, street = false) => {
       const y = height(x, z)
-      if (y < -0.58 || (Math.abs(x) < 12.75 && z > -9.35 && z < 20)) return
+      if ((!street && onStreetBlock(x, z)) || y < -0.58 || (Math.abs(x) < 12.75 && z > -9.35 && z < 20)) return
       footprint(x, z, sx * 2.8, sx * 2.8)
       dummy.position.set(x, y, z)
       dummy.rotation.set((rng() - 0.5) * 0.05, rotY, (rng() - 0.5) * 0.05)
@@ -313,29 +313,32 @@ export function plant(
     const anchors: [number, number, number][] = [
       [-14, -8, 0.92],
       [-11.5, -9.7, 1.18],
-      [-7.9, -12.4, 0.56],
-      [14, -12.7, 1.21],
-      [9.35, -14.65, 0.91],
-      [17, -5, 0.96],
-      [-17, 1, 0.85],
-      [16, 4, 0.88],
+      [-8.5, -10, 0.73],
+      [14, -9.5, 1.21],
+      [10.5, -15.75, 0.91],
+      [26, -6, 0.96],
+      [-26, 0, 0.85],
+      [26, 8, 0.88],
     ]
     for (const [x, z, s] of anchors.slice(variety * 2, variety * 2 + 2)) {
       pushTree(x, z, s, s * 1.2, x * 1.7, false)
     }
 
-    // Realistic branched neighborhood & hillside trees (replacing the old blobby estate planes)
-    const hoodQuota = compact ? 5 : 10
-    for (let i = 0; i < hoodQuota; i++) {
-      const z = rng() * 30 + 16
-      const x = (rng() < 0.5 ? -1 : 1) * (6 + rng() * 52)
-      // Keep street, driveway pads, neighboring house footprints, and foreground approach clear
-      if (Math.abs(x) < 23 && (z < 28 || Math.abs((z - 19) % 18) > 2.3)) continue
-      if (z < 26 && Math.abs(x) < 24) continue
-      const y = height(x, z)
-      if (y < -0.15) continue
-      const s = 0.66 + rng() * 0.88
-      pushTree(x, z, s, s * (0.9 + rng() * 0.32), rng() * tau, true)
+    // Plant in the spaces between cottages and along both garden verges.
+    const avenue = seeded(507 + variety)
+    const plantings = [
+      [-41.3,12],[-26.7,7],[26.1,3],[42.6,13],[53,9],[58,13],
+      [-42.5,28],[-41.7,34],[-28,29],[-15,27.8],[-12.4,32],[1,31],[16.8,28],[31,30],[34,27.6],[46,31],[61,28],
+      [-40,3],[-26,1],[40,1],[54,3],
+      [-40,42],[-25,39],[-10,40],[5,44],[20,38],[35,40],[50,40],[65,41],
+      [-53,-6],[-42,-9],[-37,-5],[-27,-8.3],[-22.7,-5],[-13.3,-8.8],
+      [12.9,-4.8],[23.6,-7.2],[27,-5],[36,-9],[41,-6.6],[52,-5],[55.5,-8],[66,-6],
+      [-52,47],[-37,49],[-28,46],[-12,48],[3,46],[8,48],[22,49],[32,46],[47,48],[52,46],[63,49],
+    ]
+    for(let i=variety;i<plantings.length;i+=4){
+      const [x,z]=plantings[i]
+      const size=.64+avenue()*.73
+      pushTree(x,z,size,size*(.88+avenue()*.28),avenue()*tau,true,true)
     }
 
     const mergedBark = mergeGeometries(branches)
@@ -359,8 +362,7 @@ export function plant(
   for (let i = 0; i < (compact ? 900 : 1450); i++) {
     const z = 13 + rng() * 125,
       x = (rng() - 0.5) * 140
-    const ax = Math.abs(x)
-    if (ax < 24 && (ax < 7 || z < 32 || Math.abs(((z - 18) % 18) - 1) > 2)) continue
+    if (z < 52 && Math.abs(x-7)<77) continue
     const y = height(x, z)
     if (y < -0.42) continue
     const scale = 0.63 + 1.21 * rng() + 0.21 * Math.sin(z * 0.27 + x * 0.18)
@@ -373,21 +375,20 @@ export function plant(
     tones.push(new T.Color().setHSL(0.196 + rng() * 0.07, 0.13 + rng() * 0.2, 0.45 + rng() * 0.31))
     footprint(x, z, scale * 3.5, scale * 3.5)
   }
-  // Smaller deciduous street trees in the gaps between driveways.
-  const avenue = seeded(507)
-  for (const side of [-1, 1])
-    for (let i = 0; i < 7; i++) {
-      const x = side * (4.9 + avenue() * 1.4),
-        z = 22.8 + i * 18 + avenue() * 1.6
-      const r = 0.46 + avenue() * 0.42
-      dummy.position.set(x, height(x, z) - 0.18, z)
-      dummy.rotation.set(0, tau * avenue(), 0)
-      dummy.scale.set(r, r * 0.97, r)
-      dummy.updateMatrix()
-      trees.push(dummy.matrix.clone())
-      tones.push(new T.Color().setHSL(0.183 + avenue() * 0.075, 0.29, 0.62 + avenue() * 0.17))
-      footprint(x, z, r * 3.5, r * 3.5)
-    }
+  // A wooded margin beyond the end roads and the rear garden fences.
+  for (let i=0;i<65;i++){
+    const x=(i%2 ? -64 : 79) + (rng()-.5)*3
+    const z=rng()*51-4
+    if(Math.abs(x)<16)continue
+    const y=height(x,z)
+    if(y<-.55)continue
+    dummy.position.set(x,y-.35,z)
+    dummy.rotation.set(0,rng()*tau,0)
+    dummy.scale.setScalar(.69+rng()*.76)
+    dummy.updateMatrix()
+    trees.push(dummy.matrix.clone())
+    tones.push(new T.Color().setHSL(.19+rng()*.055,.25,.49+rng()*.18))
+  }
   grove(stand, forest, trees, true, tones, true)
   // Irregular low thickets between the high tide line and the lawn.
   const scrub: T.Matrix4[] = [],
@@ -396,6 +397,7 @@ export function plant(
   for (let i = 0; i < 95; i++) {
     const u = patch() * 54 - 27,
       v = patch() * 36 - 18
+    if (onStreetBlock(u, v) || v > 11 || Math.abs(v+12.72)<2.6) continue
     if (Math.abs(u) < 14 && v > -13) continue
     for (let j = 0; j < 6; j++) {
       const x = u + patch() * 2 - 1,
@@ -448,13 +450,14 @@ export function plant(
 
   // 1. Coastal dune & headland grass clusters (denser along shore & bluffs)
   for (let i = 0; i < (compact ? 420 : 580); i++) {
-    const cx = rng() * 62 - 31,
-      cz = rng() * 52 - 23
+    const shoreline = i % 3 !== 0
+    const cx = shoreline ? rng()*132-58 : rng() * 62 - 31,
+      cz = shoreline ? -14.7-rng()*7 : rng() * 52 - 23
     for (let j = 0; j < (compact ? 14 : 28); j++) {
       const angle=rng()*tau,radius=Math.sqrt(rng())*1.94
       const x = cx + Math.cos(angle)*radius,
         z = cz + Math.sin(angle)*radius
-      if (absInside(x,z) || (z>19 && Math.abs(x)<21)) continue
+      if (Math.abs(z+12.72)<1.2 || onStreetBlock(x, z) || absInside(x,z) || (z>19 && Math.abs(x)<21)) continue
       const y = height(x, z)
       if (y < -1.18) continue
       dummy.position.set(x, y - 0.03, z)
@@ -481,9 +484,7 @@ export function plant(
     if(Math.abs(x)<9.85 && z> -5.85 && z<9.3)continue
     const path=(Math.abs(x)<6.45 && z> -11.4 && z<=-4.5) ||
       (((x> -5.5 && x< -3.29)||(x>3.18 && x<9.11)||(z>16.6&&x> -5.5&&x<9.1)) && z>8.6 && z<20)
-    const center=smooth(19,34,z)*(.84*Math.sin(z*.121)+.27*Math.sin(z*.233))
-    if(Math.hypot(x-center,Math.min(0,z-19.35))<2.56)continue
-    if (z > 20 && Math.abs(x) > 7.5 && Math.abs((z - 27) % 18) < 6.5) continue
+    if (Math.abs(z+12.72)<1.1 || onStreetBlock(x,z)) continue
     const y = height(x, z)
     if (y < -0.52) continue
     const size = 0.28 + rng() * 0.48
@@ -494,8 +495,31 @@ export function plant(
     if(path)temporary.push(dummy.matrix.clone())
     else strands.push(dummy.matrix.clone())
   }
+  // Short grass between the beds. Keep the long dune blades on the shore.
+  const sod=seeded(903)
+  for(let i=0;i<(compact?3800:8600);i++){
+    const x=sod()*22-11,z=i%3===0?-6-sod()*5.24:9.43+sod()*5.49
+    if(z>0&&(Math.abs(x+4.38)<1.05||Math.abs(x-6.18)<3.03))continue
+    if(z<0&&x> -5.54&&x<4.68)continue
+    const size=.18+sod()*.12
+    dummy.position.set(x,-.006,z)
+    dummy.rotation.set(0,sod()*tau,0)
+    dummy.scale.set(.53,size,.53)
+    dummy.updateMatrix()
+    strands.push(dummy.matrix.clone())
+  }
   const pathGrass=grove(grass,meadow,temporary,false)
-  grove(grass, meadow, strands, false)
+  // Store permanent grass in contiguous ground tiles for bulk visibility tests.
+  const tiles = new Map<number, T.Matrix4[]>()
+  for (const m of strands) {
+    const key = Math.floor(m.elements[12] / 3) * 1024 + Math.floor(m.elements[14] / 3)
+    let tile = tiles.get(key)
+    if (!tile) tiles.set(key, tile = [])
+    tile.push(m)
+  }
+  const patches = Array.from(tiles.values())
+  const lawn = grove(grass, meadow, patches.flat(), false)
+  if (lawn) lawn.userData.grassTiles = patches.map(patch => patch.length)
   grove(
     new T.DodecahedronGeometry(1, 1),
     new T.MeshStandardMaterial({ color: '#76695b', roughness: 0.93 }),
@@ -520,4 +544,8 @@ export function plant(
 
 function absInside(x: number, z: number) {
   return Math.abs(x)<12.4+1.4*Math.sin(.85*z+x*.24) && z> -12.7+Math.sin(x*1.4)
+}
+
+function onStreetBlock(x: number, z: number) {
+  return Math.abs(x-7) < 70 && z > -8 && z < 49 && (z > 15 || Math.abs(x) > 12)
 }

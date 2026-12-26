@@ -19,7 +19,8 @@ export function shoreline(parent: T.Group, night: T.IUniform<number>, profile: T
     void main(){
       coord=uv;
       vec3 bank=position;
-      bank.xz*=bankRadius(coord.x*6.283185)/164.;
+      bank.xz*=(bankRadius(coord.x*6.283185)+114.)/164.;
+      bank.y=bank.y*2.6+15.;
       gl_Position=projectionMatrix*modelViewMatrix*vec4(bank,1.);
     }`,
     fragmentShader: `

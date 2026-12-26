@@ -1,4 +1,3 @@
-import { scrollAt } from '../src/travel.ts'
 import http from 'node:http'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -63,12 +62,7 @@ const { server, url } = await startServer()
 const browser = await chromium.launch({
   executablePath: exe,
   headless: true,
-  args: [
-    '--use-gl=angle',
-    '--use-angle=swiftshader',
-    '--enable-unsafe-swiftshader',
-    '--ignore-gpu-blocklist',
-  ],
+  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
 })
 
 const errors = []
@@ -132,13 +126,15 @@ try {
     ['04b-roof.png', 0.502],
     ['04c-paint.png', 0.554],
     ['04d-glass.png', 0.606],
-    ['05-evening.png', 0.68],
+    ['05-front.png', 0.68],
+    ['05b-garden.png', 0.69],
     ['06-entrance.png', 0.72],
-    ['06b-hall.png', 0.762],
-    ['07-living.png', 0.796],
-    ['07b-dining.png', 0.828],
-    ['07c-kitchen.png', 0.86],
-    ['08-nook.png', 0.892],
+    ['06b-hall.png', 0.748],
+    ['07-living.png', 0.81],
+    ['07b-dining.png', 0.8159],
+    ['07c-kitchen.png', 0.8218],
+    ['07-laundry.png', 0.83],
+    ['07d-main-bedroom.png', 0.8378],
     ['08b-porch.png', 0.934],
     ['09-closing.png', 0.98],
   ]
@@ -148,12 +144,21 @@ try {
     await page.screenshot({ path: path.join(reviewDir, name) })
   }
 
-  const railCount = await page.locator('.rail-dot').count()
-  const rooms = await page.locator('.rail-dot[aria-label*="Home tour"]').count()
-  if (rooms !== 7 || railCount !== 19) throw Error('Incomplete tour')
+  const rail = await page.locator('.rail-dot').evaluateAll((dots) => dots.map((dot) => dot.title))
+  if (rail.join('|') !== 'Site planning|Construction|Interiors|Finished home')
+    throw Error('Incorrect tour sections')
+  await page.locator('.rail-dot').last().click()
+  const finalPose = await page.evaluate(() => window.__villa.getProgress())
+  const canvas = await page.locator('.canvas-host canvas').elementHandle()
+  await page.keyboard.press('ArrowDown')
+  await page.waitForSelector('#enquire')
+  await page.locator('input[type=email]').hover()
+  await page.mouse.wheel(0, -120)
+  await page.waitForSelector('#enquire', { state: 'hidden' })
+  if (!(await canvas.evaluate((el, p) => el.isConnected && window.__villa.getProgress() === p, finalPose)))
+    throw Error('Enquiry changed the final camera pose or replaced the canvas')
   await page.click('.topbar .btn-solid')
-  await page.waitForFunction(() => document.querySelector('#enquire').getBoundingClientRect().top < 5)
-  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
+  await page.getByRole('button', { name: /Replay tour/ }).click()
   await page.waitForFunction(() => window.__villa.getProgress() < 0.001)
   await page.evaluate(() => window.__villa.setProgress(0.812))
   if ((await page.locator('.canvas-host canvas').count()) !== 1) throw Error('Room change uses an overlay')
@@ -174,32 +179,21 @@ try {
     throw new Error(`Wall toggle check failed: hidden=${hiddenState}, restored=${restoredState}`)
   }
 
-  // Verify forward/reverse scroll determinism via real page scroll (wait > 650ms GSAP scrub settle)
-  const seqHeight = await page.evaluate(
-    () => document.querySelector('.scroll-sequence').scrollHeight - window.innerHeight,
-  )
-  await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), seqHeight * scrollAt(0.55))
-  await page.waitForFunction(() => Math.abs(window.__villa.getProgress() - 0.55) < 0.001, null, {
-    timeout: 10000,
-  })
-  const pMid = await page.evaluate(() => window.__villa.getProgress())
-  await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), seqHeight * scrollAt(0.15))
-  await page.waitForFunction(() => Math.abs(window.__villa.getProgress() - 0.15) < 0.001, null, {
-    timeout: 10000,
-  })
-  const pBack = await page.evaluate(() => window.__villa.getProgress())
-  await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), seqHeight * scrollAt(0.55))
-  await page.waitForFunction(() => Math.abs(window.__villa.getProgress() - 0.55) < 0.001, null, {
-    timeout: 10000,
-  })
+  // The fixed viewport advances one chapter per wheel gesture.
+  await page.keyboard.press('Home')
+  await page.mouse.wheel(0, 120)
+  await page.waitForFunction(() => Math.abs(window.__villa.getProgress() - 0.167) < 0.001)
+  await page.mouse.wheel(0, -120)
+  await page.waitForFunction(() => window.__villa.getProgress() < 0.001)
+  await page.keyboard.press('ArrowDown')
+  await page.waitForFunction(() => Math.abs(window.__villa.getProgress() - 0.167) < 0.001)
   const pReturn = await page.evaluate(() => window.__villa.getProgress())
-  if (!(Math.abs(pMid - 0.55) < 0.03 && Math.abs(pBack - 0.15) < 0.03 && Math.abs(pReturn - pMid) < 0.02)) {
-    throw new Error(`Scroll determinism failed: mid=${pMid}, back=${pBack}, return=${pReturn}`)
-  }
 
   // Test Audit panel + mobile portrait (390x844) + phone landscape (844x390) + resize mid-tour
   await page.setViewportSize({ width: 390, height: 844 })
   await page.waitForTimeout(700)
+  if (Math.abs((await page.evaluate(() => window.__villa.getProgress())) - pReturn) > 0.002)
+    throw Error('Viewport resize moved the camera to another chapter')
   await page.evaluate(() => window.__villa.setProgress(0.68))
   await page.waitForTimeout(500)
   await page.screenshot({ path: path.join(reviewDir, 'mobile-portrait.png') })
@@ -213,13 +207,13 @@ try {
   // Restore desktop, test local-only demo enquiry validation & submission (0 network requests, 0 storage)
   await page.setViewportSize({ width: 1280, height: 720 })
   const reqCountBeforeForm = requests.length
-  await page.locator('#enquire').scrollIntoViewIfNeeded()
-  await page.click('button:has-text("Validate Demo Enquiry")')
+  await page.click('.topbar .btn-solid')
+  await page.click('button:has-text("Check enquiry")')
   await page.waitForSelector('.form-error')
   await page.fill('input[placeholder="Alex Morgan"]', 'Jordan Vance')
-  await page.fill('input[placeholder="alex@example.com"]', 'jordan@example.com')
+  await page.fill('input[type="email"]', 'jordan@example.com')
   await page.fill('textarea', 'Fictional villa feasibility study')
-  await page.click('button:has-text("Validate Demo Enquiry")')
+  await page.click('button:has-text("Check enquiry")')
   await page.waitForSelector('.form-success')
 
   const storageCheck = await page.evaluate(() => ({
@@ -238,7 +232,7 @@ try {
     )
   }
 
-  await page.getByRole('button', { name: 'Credits', exact: true }).click()
+  await page.locator('footer').getByRole('button', { name: 'Credits', exact: true }).click()
   const credits = page.getByRole('dialog')
   await credits.locator('a[href="https://creativecommons.org/licenses/by/4.0/"]').waitFor()
   const notices = await page.request.get(url + '/notices.txt')
@@ -261,16 +255,22 @@ try {
   await rmPage.waitForFunction(() => Boolean(window.__villa && window.__villa.getAudit().meshes > 0), {
     timeout: 60000,
   })
-  await rmPage.click('button[aria-label*="Evening Reveal"]')
-  await rmPage.waitForFunction(() => Math.abs(window.__villa.getProgress() - 0.68) < 0.005)
+  await rmPage.click('button[title="Interiors"]')
+  await rmPage.waitForFunction(() => Math.abs(window.__villa.getProgress() - 0.726) < 0.005)
   const rmProg = await rmPage.evaluate(() => window.__villa.getProgress())
   await rmPage.setViewportSize({ width: 390, height: 844 })
   await rmPage.waitForTimeout(600)
-  for (const title of ['The living room', 'The kitchen', 'A quiet corner']) {
-    await rmPage.locator('button[title="' + title + '"]').click()
+  for (const title of [
+    'The entrance hall',
+    'Open-plan living',
+    'A compact laundry',
+    'The main bedroom',
+    'Outdoor dining',
+  ]) {
+    await rmPage.keyboard.press('ArrowDown')
     await rmPage.getByRole('heading', { name: title, exact: true }).waitFor()
     await rmPage.waitForTimeout(380)
-    await rmPage.screenshot({ path: path.join(reviewDir, 'portrait-' + title.split(' ')[1] + '.png') })
+    await rmPage.screenshot({ path: path.join(reviewDir, 'portrait-' + title.replaceAll(' ', '-') + '.png') })
   }
   await rmContext.close()
   if (rmProg < 0.5) throw new Error(`Reduced motion jump failed: progress=${rmProg}`)

@@ -99,7 +99,7 @@ ${bankRadius}
  varying vec2 gradient;
  varying vec3 point;
  uniform float tide,night;
- uniform sampler2D ripples,weather,profile;uniform vec3 sunRay;
+ uniform sampler2D ripples,weather,profile,villageStrip;uniform vec3 sunRay;
  void main(){
   if(bedDepth<=0. || depthM<=0.) discard;
   vec2 q=point.xz;
@@ -121,8 +121,8 @@ ${bankRadius}
   vec3 n=normalize(mix(vec3(0.,1.,0.),slope+vec3(micro.x,0.,micro.y),.53-.24*night));
   float fres=pow(1.-clamp(dot(n,eye),0.,1.),4.);
   float d=max(0.,depthM);
-  vec3 color=mix(vec3(.145,.155,.102),vec3(.04,.084,.086),smoothstep(0.,1.45,d));
-  color=mix(color,vec3(.016,.039,.064),smoothstep(.62,4.2,d));
+  vec3 color=mix(vec3(.159,.191,.138),vec3(.035,.154,.16),smoothstep(0.,1.45,d));
+  color=mix(color,vec3(.012,.066,.109),smoothstep(.62,4.8,d));
   float laceNoise=texture2D(weather,q*.31+a*.13+tide*.015).r;
   float churn=a.x*1.7+b.y*1.3+(laceNoise-.5)*1.6;
   d+=.18*churn;
@@ -151,6 +151,14 @@ ${bankRadius}
   vec3 woods=land.rgb*(.82-night*.76)+mix(vec3(.043,.052,.058),vec3(.003,.008,.014),night);
   sky=mix(sky,woods,land.a*(1.-smoothstep(.43,.9,y))*.84);
   color=mix(color,sky,.112+.68*fres);
+  // Approximate the waterfront reflection in the same polar coordinates as the bank.
+  vec2 townRay=hit+ray*6.;
+  float streak=(a.r-b.g)*.004+(laceNoise-.5)*.003;
+  vec4 cottages=texture2D(villageStrip,vec2(atan(townRay.x,townRay.y)*.159155+streak,.5));
+  float facade=cottages.r*smoothstep(.05,.14,y)*(1.-smoothstep(cottages.g-.08,cottages.g+.05,y));
+  float flicker=smoothstep(.4,.94,cottages.b)*smoothstep(.27,.72,laceNoise+.22*churn);
+  vec3 reflectedHomes=mix(vec3(.39,.32,.24),vec3(1.,.49,.17)*flicker,night);
+  color=mix(color,reflectedHomes,facade*(.1+.18*fres));
   float glint=max(0.,dot(reflected,sunRay));
   color+=vec3(1.,.71,.37)*(1.-night*.94)*(pow(glint,10.)*.82+pow(glint,125.)*1.67+pow(glint,1200.)*12.);
   color=mix(color,vec3(.78,.83,.78)*(1.-night*.81),foam*.32);

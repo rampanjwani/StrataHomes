@@ -1,3 +1,6 @@
+import { textures } from './renderAssets'
+import {landscapeLot} from './landscapeLot'
+import { farBank } from './farBank'
 import { shoreline, hazeColor } from './shoreline'
 import { estate } from './estate'
 import { atmosphere, swellVertex, swellFragment } from './weather'
@@ -5,13 +8,16 @@ import * as T from 'three'
 import { smooth } from './parts'
 import { plant } from './grove'
 
-const seaLevel = -1.72
+export const seaLevel = -1.72
 const { sin, cos, abs, max } = Math
 // A headland connects to the mainland on the south side of the plot.
-function elevation(x: number, z: number) {
+export function elevation(x: number, z: number) {
   const inland = z + 22 + 2.8 * sin(0.19 * x) + 1.4 * cos(0.39 * x) - (0.012 * x * x) / (1 + abs(x) * 0.009)
   const side = 25 - abs(x) + 0.38 * z + 2 * sin(z * 0.21 + x * 0.09) + 1.3 * cos(0.43 * z)
-  const coast = Math.min(inland, side) + 0.19 * sin(x * 1.62 + z * 0.32) + 0.21 * cos(z * 1.2 + x * 0.61)
+  // Keep the cross street and both rows of front yards above the tide line.
+  const cove = 2.1 * sin(x * .12) + 1.3 * cos(x * .23) + .55 * sin(x * .46)
+  const block = Math.min(91 - abs(x - 7), z + 27 + cove, 67 - z)
+  const coast = max(block, Math.min(inland, side)) + 0.19 * sin(x * 1.62 + z * 0.32) + 0.21 * cos(z * 1.2 + x * 0.61)
   const edge = max(abs(x) - 10.6, abs(z - 1) - 12.9)
   const dune =
     0.52 +
@@ -21,10 +27,15 @@ function elevation(x: number, z: number) {
   const slope = seaLevel + coast * 0.103 + 0.53 * smooth(4, 10, coast) + dune * smooth(4, 8, coast)
   const bluff = sin(0.22 * x) * cos(0.16 * z) * 0.72 + sin(0.31 * z) * 0.28 + max(0, z - 24) * 0.026
   const lot = smooth(10.5, 13.5, z) * (1 - smooth(20, 25, abs(x))) * (1 - smooth(140, 158, z))
-  return (1 - lot) * smooth(0, 3, edge) * T.MathUtils.lerp(slope, bluff, smooth(9, 14, coast))
+  // The level pad ends at the gardens. Leave the dunes and seabed at their
+  // natural heights so water can intersect the terrain outside the block.
+  const pad = smooth(5, 10, max(block, Math.min(91 - abs(x - 7), z + 25, 67 - z)))
+  return (1 - pad) * (1 - lot) * smooth(0, 3, edge) * T.MathUtils.lerp(slope, bluff, smooth(9, 14, coast))
 }
 export function coast(parent: T.Group, compact: boolean, redraw: () => void) {
-  const loader = new T.TextureLoader()
+  const manager = new T.LoadingManager()
+  const ready = new Promise<void>((resolve) => { manager.onLoad = resolve })
+  const loader = textures(manager)
   const maps: T.Texture[] = []
   function map(name: string, repeat = 1) {
     const cached = maps.find((t) => t.name === name && t.repeat.x === repeat)
@@ -42,13 +53,16 @@ export function coast(parent: T.Group, compact: boolean, redraw: () => void) {
     sandNormal = map('coast_sand_01_n')
   const noise = map('weather'),
     sky = map('sky')
+  const asphalt = map('modular_asphalt'), asphaltNormal = map('modular_asphalt_n')
   const turf = new T.MeshStandardMaterial({
-    map: map('grass_ground'),
-    normalMap: map('grass_ground_n'),
+    map: map('modular_lawn'),
+    normalMap: map('modular_lawn_n'),
     roughness: 0.94,
   })
   const built = { value: 0 }
   turf.onBeforeCompile = (shader) => {
+    shader.uniforms.roadColor = { value: asphalt }
+    shader.uniforms.roadNormal = { value: asphaltNormal }
     shader.uniforms.night = night
     shader.uniforms.built = built
     shader.uniforms.aoLand = { value: village.ao }
@@ -62,7 +76,7 @@ export function coast(parent: T.Group, compact: boolean, redraw: () => void) {
         '#include <begin_vertex>\nground=(modelMatrix*vec4(position,1.)).xyz;',
       )
     shader.fragmentShader =
-      'varying vec3 ground;uniform sampler2D beach,beachN,aoLand,weather; uniform float built,night;\n' +
+      'varying vec3 ground;uniform sampler2D beach,beachN,aoLand,weather,roadColor,roadNormal; uniform float built,night;\n' +
       shader.fragmentShader
         .replace(
           '#include <opaque_fragment>',
@@ -98,6 +112,7 @@ export function coast(parent: T.Group, compact: boolean, redraw: () => void) {
     vec3 grit=texture2D(beach,site*.084).rgb;
     float scatter=texture2D(map,field*.037).g;
     float wash=1.-smoothstep(-1.14,-.35,ground.y+scatter*1.95+grit.r*.59-.32);
+    wash=max(wash,smoothstep(16.,23.,-site.y+warp.x*2.+patches)*.86);
     float wet=1.-smoothstep(-1.69,-1.32,ground.y+grit.g*.38);
     vec3 meadow=lawn*mix(vec3(.29,.93,.48),vec3(.91,1.6,.63),smoothstep(.24,.79,patches))*(.88+1.57*scatter)*contact;
     vec2 outside=max(abs(site-vec2(0.,1.725))-vec2(9.84,7.57),0.);
@@ -107,18 +122,43 @@ export function coast(parent: T.Group, compact: boolean, redraw: () => void) {
     float straw=wild*smoothstep(.34,.76,flecks+.15*patches);
     meadow=mix(meadow,meadow*vec3(1.78,1.13,.76),straw);
     meadow*=.76+.48*flecks;
+    meadow*=vec3(1.,.79,1.04);
     meadow*=.86+.24*smoothstep(.19,.76,patches+flecks*.15);
-    // A continuous asphalt ribbon with a rounded turnout and eroded shoulders.
-    float bend=smoothstep(19.,34.,site.y)*(.84*sin(site.y*.121)+.27*sin(site.y*.233));
-    vec2 offset=vec2(site.x-bend,site.y-clamp(site.y,19.35,140.));
-    float curb=length(offset)+.14*(flecks-.5)+.24*warp.x+.05*warp.y;
-    float asphalt=1.-smoothstep(2.26,2.39,curb);
-    float shoulder=1.-smoothstep(2.25,2.94,curb+.45*warp.y);
-    float chip=texture2D(beach,field*.82).r;
-    vec3 pavement=vec3(.069,.068,.064)*(.37+.7*chip+.51*flecks+.32*patches);
+    // A low-contrast mowing pattern follows the long axis of each lawn.
+    float lot=(1.-smoothstep(11.,12.,abs(site.x)))*(1.-smoothstep(14.9,15.4,site.y))*smoothstep(-11.8,-11.2,site.y);
+    float passLine=sin(site.x*3.95+.29*site.y+.35*warp.x);
+    float edge=min(abs(abs(site.x+4.38)-.88),abs(abs(site.x-6.18)-2.84));
+    meadow*=1.+built*lot*(.056*passLine-.24*exp(-edge*7.)*smoothstep(9.15,9.7,site.y));
+    meadow*=mix(vec3(1.),vec3(1.05,.95,1.12),built*lot);
+    // The brick block joins two asphalt roads at its ends.
+    float crossStreet=length(vec2(max(abs(site.x-7.)-65.,0.),site.y-20.9));
+    float endRoad=length(vec2(abs(abs(site.x-7.)-65.),max(abs(site.y-21.)-28.,0.)));
+    float curb=min(endRoad-.8,crossStreet)+.035*(flecks-.5)+.03*warp.x;
+    float asphalt=1.-smoothstep(2.22,2.28,curb);
+    float shoulder=1.-smoothstep(2.21,2.44,curb);
+    vec2 roadUV=site*.23+warp*.026;
+    vec3 pavement=texture2D(roadColor,roadUV).rgb*(.34+.23*flecks+.15*patches);
+    // Running bond at the cross street, with a light gravel verge.
+    vec2 courses=site*vec2(4.3,8.6);
+    courses.x+=.5*mod(floor(courses.y),2.);
+    vec2 joint=abs(fract(courses)-.5);
+    float mortar=smoothstep(.418,.49,max(joint.x,joint.y));
+    float tone=fract(sin(dot(floor(courses),vec2(12.9898,78.233)))*43758.54);
+    float detail=1.-smoothstep(.32,1.5,length(fwidth(courses)));
+    vec3 brick=mix(vec3(.29,.137,.079),vec3(.43,.222,.146),mix(.46,tone,detail));
+    brick*=.8+.32*flecks-.26*mortar*detail;
+    float lane=(1.-smoothstep(2.22,2.28,crossStreet))*smoothstep(2.93,3.04,endRoad);
+    pavement=mix(pavement,brick,lane*.9);
+    float verge=(1.-smoothstep(4.02,4.08,crossStreet))*smoothstep(2.2,2.29,crossStreet);
+    meadow=mix(meadow,grit*vec3(1.35,1.27,1.18),verge);
     meadow=mix(meadow,grit*vec3(.42,.41,.38),shoulder);
     meadow=mix(meadow,pavement,asphalt);
+    meadow*=mix(1.,contact,max(verge,asphalt));
     vec3 shore=grit*vec3(1.63,1.56,1.46)*(1.-.71*wet);
+    // Street lamps stand on the verge on both sides of the lot.
+    vec2 lampDelta=vec2(min(abs(abs(site.x)-14.7),abs(abs(site.x)-30.)),site.y-15.4);
+    float spill=night*exp(-dot(lampDelta,lampDelta)*.19);
+    meadow+=vec3(.22,.129,.065)*spill;
     diffuseColor.rgb*=mix(meadow,shore,wash);
   `,
         )
@@ -126,7 +166,8 @@ export function coast(parent: T.Group, compact: boolean, redraw: () => void) {
           '#include <normal_fragment_maps>',
           `
     vec3 n=mix(texture2D(normalMap,turfA).xyz,texture2D(normalMap,turfB).xyz,blend);
-    n=mix(n,texture2D(beachN,site*.084).xyz,max(wash,asphalt))*2.-1.;
+    n=mix(n,texture2D(beachN,site*.084).xyz,wash);
+    n=mix(n,texture2D(roadNormal,roadUV).xyz,asphalt)*2.-1.;
     n.xy*=mix(.84,.18,asphalt);
     normal=normalize(tbn*n);
   `,
@@ -141,8 +182,8 @@ export function coast(parent: T.Group, compact: boolean, redraw: () => void) {
       ...new Set([...a, ...extra, 43, 46, 50, 56, 64, 76, 95, 125, 140, 146, 155, 170, 230, 310, 650]),
     ].sort((a, b) => a - b)
   }
-  const xs = axis([-9.85, 9.85]),
-    zs = axis([-5.85, 9.3])
+  const xs = axis([-62,-58,-54,-9.85, 9.85,68,72,76,80,84,88,92]),
+    zs = axis([-14,-12,-5.85, 9.3,49,53,59,62,65,68])
   const terrain: number[] = [],
     water: number[] = [],
     indices: number[] = [],
@@ -179,7 +220,9 @@ export function coast(parent: T.Group, compact: boolean, redraw: () => void) {
   const night = { value: 0 }
   const sunRay = { value: new T.Vector3() }
   const profile = shoreline(parent, night, map('ridgeline'))
+  const bank = farBank(parent, map('bank_trees'), seaLevel, compact)
   const uniforms = {
+    villageStrip: { value: bank.reflection },
     skyMap: { value: sky },
     profile: { value: profile },
     sunRay,
@@ -197,7 +240,8 @@ export function coast(parent: T.Group, compact: boolean, redraw: () => void) {
     }),
   )
   parent.add(ocean, atmosphere(noise, night, sunRay, sky, uniforms.tide))
-  const village = estate(parent, elevation, compact, map, uniforms.tide)
+  const village = estate(parent, sky, profile, night, map, uniforms.tide, seaLevel)
+  const updateGarden=landscapeLot(parent,compact,uniforms.tide,map('pine_bark'),village.footprint)
   const groveInfo = plant(parent, compact, elevation, map, uniforms.tide, village.footprint)
   const soil = new T.MeshStandardMaterial({
     map: map('dirt', 3),
@@ -205,8 +249,11 @@ export function coast(parent: T.Group, compact: boolean, redraw: () => void) {
     roughness: 0.97,
   })
   return {
+    ready,
     sky,
     profile,
+    tide: uniforms.tide,
+    glassNormal: map('modular_glass_n'),
     turf,
     grassGeo: groveInfo.grassGeo,
     bladeMat: groveInfo.grassMat,
@@ -215,15 +262,18 @@ export function coast(parent: T.Group, compact: boolean, redraw: () => void) {
     soil,
     update(dusk: number, p: number) {
       built.value = smooth(0.315, 0.457, p)
+      updateGarden(p)
       groveInfo.clearPaths(p)
-      village.update(p)
-      groveInfo.setNeighborhoodVisible(p < 0.166 || p > 0.94)
       uniforms.night.value = dusk
+      bank.update(dusk)
+      village.update(p)
+      groveInfo.setNeighborhoodVisible(p < 0.74 || p > 0.91)
     },
     animate(seconds: number) {
       uniforms.tide.value = seconds
     },
     dispose() {
+      bank.reflection.dispose()
       village.ao.dispose()
       maps.forEach((t) => t.dispose())
     },

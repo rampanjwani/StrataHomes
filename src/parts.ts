@@ -1,3 +1,4 @@
+import { paintCanvas } from './renderAssets'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 export const PI=Math.PI
@@ -23,7 +24,9 @@ export function batch(g:T.Group){
  for(const o of [...g.children]){
  if(!(o instanceof T.Mesh)||!o.geometry.attributes.uv||o.material.transparent)continue
  o.updateMatrix()
- const geo=(o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone()).applyMatrix4(o.matrix)
+ // Keep shared corners indexed instead of expanding every triangle into three vertices.
+ const geo=o.geometry.clone().applyMatrix4(o.matrix)
+ if(!geo.index)geo.setIndex(Array.from({length:geo.attributes.position.count},(_,i)=>i))
  geo.clearGroups()
  if(!subsets.has(o.material)) subsets.set(o.material,[])
  subsets.get(o.material)!.push(geo);g.remove(o)
@@ -31,7 +34,7 @@ export function batch(g:T.Group){
  for(const [m,geos] of subsets){const combined=mergeGeometries(geos);mesh(g,combined,m);geos.forEach(geo=>geo.dispose())}
 }
 export function texture(kind:'oak'|'stone'|'grass'|'soil'){
- const canvas=document.createElement('canvas');canvas.width=canvas.height=512
+ const canvas=paintCanvas();canvas.width=canvas.height=512
  const ctx=canvas.getContext('2d')!,data=ctx.createImageData(512,512),rng=seeded(23)
  for(let i=0;i<512**2;i++){
  const x=i%512,y=i>>9

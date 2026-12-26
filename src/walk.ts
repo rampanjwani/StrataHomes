@@ -48,13 +48,13 @@ export function walk(p: number, camera: T.PerspectiveCamera, reduced: boolean) {
     y = sample(clock, 1, 0.36),
     z = sample(clock, 2, 0.32)
   // Let the gaze lead the feet, keeping the horizon level on the landings.
-  const gaze = clock + 0.095 * enter * (1 - exit)
-  const yaw = T.MathUtils.degToRad(sample(gaze, 3, 0.49))
-  const pitch = T.MathUtils.degToRad(sample(gaze, 4, 0.46))
+  const gaze = clock + 0.085 * enter * (1 - exit)
+  const yaw = T.MathUtils.degToRad(sample(gaze, 3, 0.84))
+  const pitch = T.MathUtils.degToRad(sample(gaze, 4, 0.68))
   const envelope = reduced ? 0 : enter * (1 - T.MathUtils.smoothstep(p, 0.938, 0.943))
   const step = sample(clock, 5, 0.32) * Math.PI
-  const sway = 0.009 * Math.sin(step) * envelope
-  const rise = 0.006 * Math.sin(2 * step) * envelope
+  const sway = 0.006 * Math.sin(step) * envelope
+  const rise = 0.004 * Math.sin(2 * step) * envelope
   camera.position.set(x + Math.cos(yaw) * sway, y + rise, z + Math.sin(yaw) * sway)
   camera.rotation.set(pitch, -yaw, 0, 'YXZ')
 }

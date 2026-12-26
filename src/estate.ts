@@ -1,27 +1,56 @@
+import { paintCanvas } from './renderAssets'
+import { reflectHorizon } from './reflections'
+import { shoreWalk, boats } from './waterfront'
+import { parkedCars } from './vehicles'
 import * as T from 'three'
 import { batch, box, group, mesh, seeded, smooth } from './parts'
+import { lots, landscape } from './lots'
 import { wind } from './weather'
 
 // Bake the neighbourhood into shared materials. Only the grove needs instancing.
 export function estate(
   parent: T.Group,
-  height: (x: number, z: number) => number,
-  compact: boolean,
+  sky: T.Texture,
+  profile: T.Texture,
+  night: T.IUniform<number>,
   map: (s: string) => T.Texture,
   time: T.IUniform<number>,
+  seaLevel: number,
 ) {
-  const rand = seeded(729),
-    village = group(parent)
+  const village = group(parent)
   const shingles = map('shingle')
   const roofs = ['#625e5b', '#48515a', '#9a735d'].map(
     (color) => new T.MeshStandardMaterial({ map: shingles, color, roughness: 0.89 }),
   )
   const trim = '#ebe5d8',
-    glass = '#263743',
+    glass = new T.MeshStandardMaterial({
+      color: '#243b49',
+      normalMap: map('modular_glass_n'),
+      normalScale: new T.Vector2(0.3, 0.3),
+      metalness: 0.36,
+      roughness: 0.11,
+      envMapIntensity: 1.4,
+    }),
     drive = '#b6ada0',
     brick = '#82513a'
-  const details = ['#a39a88', '#ecdfcb', '#d4d8d2', '#657575']
-  const shade = document.createElement('canvas')
+  const details = [
+    '#a46b54',
+    '#ecdfcb',
+    '#a4bdc3',
+    '#c3d1c4',
+    '#d6c7af',
+    '#8cabb7',
+    '#d2af83',
+    '#a9b298',
+    '#6c8591',
+    '#e8d5ba',
+    '#d5dddc',
+    '#9eaba2',
+    '#dfd4c3',
+    '#a65e4e',
+    '#81949c',
+  ]
+  const shade = paintCanvas()
   shade.width = shade.height = 512
   const ctx = shade.getContext('2d')!
   ctx.fillStyle = 'white'
@@ -39,79 +68,289 @@ export function estate(
     ctx.fillRect(-1, -1, 2, 2)
     ctx.restore()
   }
-  for (const side of [-1, 1]) {
-    for (let i = 0; i < 6; i++) {
-      const z = 27 + i * 18 + rand() * 3,
-        x = side * (13 + rand() * 3)
-      const floors = rand() < 0.42 ? 2 : 1,
-        h = floors * 2.68,
-        w = 5 + rand() * 1.7,
-        d = 7 + rand() * 2
-      const siding = details[Math.floor(rand() * 4)],
-        slate = roofs[Math.floor(rand() * 3)]
-      footprint(x, z, w * 1.13, d * 0.96)
-      box(village, drive, x * 0.5 + side * .58, 0.023, z + 2, Math.abs(x) - 1.16, 0.028, 2.55)
-      function wing(bx: number, bz: number, width: number, depth: number, eaves: number, pitch: number) {
-        box(village, siding, bx, eaves / 2, bz, width, eaves, depth)
-        const rise = Math.tan(pitch) * width * 0.5
-        const apex = new T.Shape()
-        apex.moveTo(-width / 2, 0)
-        apex.lineTo(0, rise)
-        apex.lineTo(width / 2, 0)
-        apex.closePath()
-        mesh(
+  function wing(
+    siding: string,
+    slate: T.Material,
+    bx: number,
+    bz: number,
+    width: number,
+    depth: number,
+    eaves: number,
+    pitch: number,
+  ) {
+    box(village, siding, bx, eaves / 2, bz, width, eaves, depth)
+    const rise = Math.tan(pitch) * width * 0.5
+    const apex = new T.Shape()
+    apex.moveTo(-width / 2, 0)
+    apex.lineTo(0, rise)
+    apex.lineTo(width / 2, 0)
+    apex.closePath()
+    mesh(village, new T.ExtrudeGeometry(apex, { depth, bevelEnabled: false }), siding, bx, eaves, bz - depth / 2)
+    for (const s of [-1, 1]) {
+      box(
+        village,
+        slate,
+        bx + s * width * 0.25,
+        eaves + rise * 0.5,
+        bz,
+        (width * 0.5) / Math.cos(pitch) + 0.42,
+        0.13,
+        depth + 0.64,
+      ).rotation.z = -pitch * s
+      box(village, trim, bx + s * (width * 0.5 + 0.1), eaves - 0.14, bz, 0.11, 0.19, depth + 0.46)
+    }
+    box(village, slate, bx, eaves + rise + 0.07, bz, 0.19, 0.13, depth + 0.68)
+  }
+
+  // Four sloped faces share a short ridge. UVs follow each eave.
+  function hip(material: T.Material, half: number, depth: number, y: number, z: number) {
+    const a = half + 0.34,
+      b = depth / 2 + 0.34,
+      rise = half * 0.53
+    const r = Math.max(0.35, b - a)
+    const corners = [
+      [-a, 0, b],
+      [a, 0, b],
+      [a, 0, -b],
+      [-a, 0, -b],
+      [0, rise, r],
+      [0, rise, -r],
+    ]
+    const indices = [0, 1, 4, 1, 2, 5, 1, 5, 4, 2, 3, 5, 3, 0, 4, 3, 4, 5]
+    const roof = new T.BufferGeometry()
+    roof.setAttribute(
+      'position',
+      new T.Float32BufferAttribute(
+        indices.flatMap((i) => corners[i]),
+        3,
+      ),
+    )
+    roof.setAttribute(
+      'uv',
+      new T.Float32BufferAttribute(
+        indices.flatMap((i) => [corners[i][0] / 9 + 0.5, corners[i][2] / 12 + 0.5]),
+        2,
+      ),
+    )
+    roof.computeVertexNormals()
+    mesh(village, roof, material, 0, y, z)
+    box(village, trim, 0, y - 0.06, z, 2 * a, 0.14, 2 * b)
+    box(village, material, 0, y + rise, z, 0.18, 0.12, 2 * r + 0.14)
+  }
+
+  // Street-facing homes flank the construction lot and remain occupied throughout the build.
+  const lit = glass.clone()
+  reflectHorizon(glass, sky, profile, night)
+  reflectHorizon(lit, sky, profile, night)
+  lit.emissive.set('#ffca87')
+  // A local +Z front lets the same joinery face either sidewalk.
+  const gardens: [number, number][] = []
+  for (const [style, lot] of lots.entries()) {
+    const [x, opposite, floors, front, width, depth, roof, porchWidth, parking] = lot
+    const garageSide = parking === 'garage' ? Math.sign(x) : 0
+    const start = village.children.length
+    const h = floors * 2.88 + 0.4,
+      w = width / 2
+    const siding = details[style],
+      slate = roofs[[0, 1, 0, 1, 0, 1, 2, 0, 1, 0, 1, 2, 1, 0, 0][style]]
+    const direction = opposite ? -1 : 1,
+      origin = opposite ? 41.8 : 0
+    const worldZ = (z: number) => origin + direction * z
+    const porch = porchWidth > 6 ? 2.26 : porchWidth < 4 ? 1.22 : 1.81
+    const roofPitch = [0.48, 0.58, 0.41, 0.51][style % 4]
+    const panel = ['#45615f', '#455361', '#824336', '#535049'][style % 4]
+    const center = front - depth / 2
+    const gable = roof === 'gable'
+    if (roof === 'cape' || roof === 'cross') {
+      const pitch = roof === 'cape' ? 0.57 : 0.41
+      wing(siding, slate, 0, 0, depth, width, h, pitch)
+      const turn = new T.Matrix4().makeRotationY(Math.PI / 2).setPosition(0, 0, center)
+      for (const part of village.children.slice(start)) part.applyMatrix4(turn)
+      if (roof === 'cape') {
+        for (const dx of [-w * 0.55, w * 0.55]) {
+          const face = front - 1.03
+          wing(trim, slate, dx, face - 1.55, 1.89, 3.1, h + 1.97, 0.53)
+          box(village, glass, dx, h + 1.32, face + 0.05, 1.21, 1.1, 0.1)
+          box(village, trim, dx, h + 1.32, face + 0.12, 0.07, 1.12, 0.06)
+        }
+      } else {
+        const dx = (style === 6 ? -1 : 1) * w * 0.57
+        wing(siding, slate, dx, front - 1.5, w * 0.83, 5.4, h + 0.05, 0.65)
+        for (let i = 0; i < floors; i++) {
+          box(village, trim, dx, 1.65 + 2.88 * i, front + 1.25, 2.56, 1.98, 0.15)
+          for (const offset of [-0.78, 0, 0.78])
+            box(village, glass, dx + offset, 1.65 + 2.88 * i, front + 1.35, 0.71, 1.76, 0.08)
+        }
+      }
+    } else if (gable) wing(siding, slate, 0, center, width, depth, h, roofPitch)
+    else {
+      box(village, siding, 0, h / 2, center, width, h, depth)
+      if (roof === 'terrace') {
+        box(village, panel, 0, h, center, width + 1, 0.26, depth + 0.9)
+        box(village, trim, 0, h + 0.17, center, width + 0.94, 0.16, depth + 0.85)
+        const dx = style === 4 ? -1.95 : 1.95
+        box(village, '#906848', dx, h + 0.92, center, 5.6, 1.43, depth * 0.59)
+        box(village, panel, dx, h + 1.68, center, 6.34, 0.19, depth * 0.67)
+        for (const sign of [-1, 1])
+          for (let i = -2; i <= 2; i++)
+            box(village, glass, dx + i, h + 1.05, center + sign * depth * 0.295, 0.94, 0.89, 0.12)
+      } else hip(slate, w, depth, h, center)
+    }
+    if (roof === 'lantern') {
+      const y = h + 1.72
+      box(village, trim, 0, y, front - depth / 2, 2.4, 2.65, 2.4)
+      for (const sign of [-1, 1])
+        for (const j of [-0.72, 0, 0.72]) {
+          box(village, glass, j, y + 0.74, front - depth / 2 + sign * 1.21, 0.59, 0.89, 0.035)
+          box(village, glass, sign * 1.21, y + 0.74, front - depth / 2 + j, 0.035, 0.89, 0.59)
+        }
+      hip(slate, 1.2, 2.4, y + 1.33, front - depth / 2)
+    }
+    if (roof === 'cape' || style === 2 || style === 7) {
+      box(village, brick, w * 0.62, h + 0.31, front - depth * 0.67, 0.76, 3.4, 0.82)
+      box(village, slate, w * 0.62, h + 2.04, front - depth * 0.67, 0.92, 0.16, 0.99)
+    }
+    footprint(x, worldZ(front - depth / 2), width, depth * 0.88)
+    box(village, brick, 0, 0.18, front - depth / 2, width + 0.14, 0.36, depth + 0.14)
+    // Horizontal siding, corner boards and gable rake trim.
+    for (let i = 1; i < h / 0.22; i++) box(village, siding, 0, i * 0.22, front + 0.012, width, 0.028, 0.038)
+    for (const sign of [-1, 1]) {
+      if (style % 3 === 0) {
+        box(village, trim, sign * w, h * 0.5, front - 0.04, 0.17, h, 0.15)
+        for (let j = 0; j < 3; j++)
+          box(village, trim, sign * w, h - 0.19, front - 1.5 - j * 3.32, 0.47, 0.16, 0.13)
+      }
+      box(village, trim, sign * (w - 0.08), h / 2, front, 0.16, h, 0.15)
+      if (gable)
+        box(
           village,
-          new T.ExtrudeGeometry(apex, { depth, bevelEnabled: false }),
-          siding,
-          bx,
-          eaves,
-          bz - depth / 2,
-        )
-        for (const s of [-1, 1]) {
+          trim,
+          (sign * w) / 2,
+          h + (Math.tan(roofPitch) * w) / 2,
+          front + 0.33,
+          w / Math.cos(roofPitch) + 0.4,
+          0.18,
+          0.07,
+        ).rotation.z = -sign * roofPitch
+    }
+    box(village, trim, 0, h, front + 0.07, width, 0.19, 0.18)
+    if (gable) box(village, trim, 0, h + 0.76, front + 0.046, 0.84, 0.88, 0.16)
+    if (gable)
+      for (let i = 0; i < 6; i++) box(village, panel, 0, h + 0.49 + i * 0.11, front + 0.14, 0.66, 0.067, 0.08)
+    const deck = porchWidth / 2
+    box(village, drive, 0, 0.19, front + porch / 2, deck * 2, 0.38, porch)
+    for (let step = 0; step < 2; step++)
+      box(village, trim, 0, 0.065 * (2 - step), front + porch + 0.15 + step * 0.32, 1.72, 0.13 * (2 - step), 0.32)
+
+    const levels = floors === 2 && (roof === 'lantern' || style === 8) ? 2 : 1
+    for (let level = 0; level < levels; level++) {
+      const y = level * 2.88
+      if (level) box(village, trim, 0, y + 0.29, front + porch / 2, deck * 2, 0.2, porch)
+      box(village, panel, 0, y + 1.53, front + 0.085, 1.1, 2.32, 0.12)
+      box(village, glass, 0, y + 1.97, front + 0.16, 0.84, 1.06, 0.046)
+      box(village, trim, 0, y + 2.73, front + 0.16, 1.36, 0.14, 0.18)
+      for (const sign of [-1, 1]) {
+        for (const post of deck < 3 ? [deck - 0.11] : [1, deck - 0.11]) {
+          box(village, trim, sign * post, y + 1.69, front + porch - 0.1, 0.155, 2.69, 0.155)
+          box(village, trim, sign * post, y + 0.59, front + porch - 0.1, 0.27, 0.47, 0.27)
+        }
+        if (deck < 3) continue
+        const span = deck - 1.1
+        for (const rail of [0.53, 1.28])
+          box(village, trim, sign * (1 + span / 2), y + rail, front + porch - 0.1, span, 0.09, 0.1)
+        for (let i = 1; i < span / 0.16; i++)
+          box(village, trim, sign * (1 + i * 0.16), y + 0.91, front + porch - 0.1, 0.05, 0.74, 0.05)
+      }
+      if (level)
+        for (const rail of [0.53, 1.28]) box(village, trim, 0, y + rail, front + porch - 0.1, 2, 0.09, 0.1)
+    }
+    const canopyY = levels * 2.88 + 0.13
+    box(village, slate, 0, canopyY, front + porch / 2, 2 * deck + 0.48, 0.14, porch + 0.55).rotation.x = 0.145
+    box(village, trim, 0, canopyY - 0.2, front + porch + 0.23, 2 * deck + 0.49, 0.2, 0.105)
+    for (let level = 0; level < floors; level++) {
+      const y = 1.63 + level * 2.88
+      for (const sign of [-1, 1]) {
+        // Sill and belt courses turn the corner onto the side elevations.
+        box(village, trim, sign * w, y - 1.27, front - depth / 2, 0.106, 0.13, depth + 0.08)
+        box(village, trim, sign * (w - 0.06), y, front - depth, 0.14, 2.88, 0.16)
+        const wx = sign * w * 0.6
+        for (const end of [-1, 1]) {
+          const z = front - (end === 1 ? 0 : depth)
+          if (roof === 'cross' && end === 1 && sign === (style === 6 ? -1 : 1)) continue
+          if (roof === 'terrace' || style === 7 || style === 3) {
+            box(village, panel, wx, y, z + end * 0.09, 2.64, 2.32, 0.16)
+            for (const j of [-1, 0, 1])
+              box(village, j === 0 ? lit : glass, wx + j * 0.84, y, z + end * 0.18, 0.78, 2.14, 0.07)
+            continue
+          }
+          box(village, trim, wx, y, z + end * 0.046, 1.59, 1.87, 0.16)
           box(
             village,
-            slate,
-            bx + s * width * 0.25,
-            eaves + rise * 0.5,
-            bz,
-            (width * 0.5) / Math.cos(pitch) + 0.42,
-            0.13,
-            depth + 0.64,
-          ).rotation.z = -pitch * s
-          box(village, trim, bx + s * (width * 0.5 + 0.1), eaves - 0.14, bz, 0.11, 0.19, depth + 0.46)
+            (style + level + (sign === 1 ? 1 : 0)) % 3 ? lit : glass,
+            wx,
+            y,
+            z + end * 0.14,
+            1.37,
+            1.63,
+            0.046,
+          )
+          box(village, trim, wx, y, z + end * 0.17, 0.056, 1.67, 0.035)
+          box(village, trim, wx, y, z + end * 0.17, 1.42, 0.06, 0.035)
+          if (end === 1 && style % 3 !== 1)
+            for (const edge of [-1, 1]) box(village, panel, wx + 0.99 * edge, y, z + 0.07, 0.35, 1.82, 0.084)
         }
-        box(village, slate, bx, eaves + rise + 0.07, bz, 0.19, 0.13, depth + 0.68)
-      }
-      wing(x, z, w, d, h, 0.35 + rand() * 0.27)
-      const garage = x - side * (w * 0.5 + 1.5)
-      wing(garage, z + 2, 3.35, 3.86, 2.23, 0.3)
-      box(village, drive, garage - side * 1.69, 1, z + 2, 0.05, 2, 2.85)
-      for (let j = 1; j <= 4; j++) box(village, trim, garage - side * 1.73, 0.4 * j, z + 2, 0.03, 0.028, 2.85)
-      box(village, trim, x - side * (w * 0.5 + 0.92), 2.19, z - 1.6, 2, 0.16, 2.7)
-      for (const s of [-1, 1])
-        box(village, trim, x - side * (w * 0.5 + 1.8), 1.1, z - 1.6 + s * 1.24, 0.14, 2.2, 0.14)
-      box(village, brick, x - side * w * 0.5, 1, z - 1.6, 0.1, 2, 1)
-      if (rand() > 0.26) {
-        box(village, brick, x + w * 0.27, h + 0.7, z + 1, 0.6, 2.6, 0.75)
-        box(village, slate, x + w * 0.27, h + 2, z + 1, 0.74, 0.17, 0.86)
-      }
-      for (let j = 0; j < floors; j++)
-        for (const s of [-1, 1]) {
-          const y = 1.38 + 2.68 * j
-          for (const end of [-1, 1]) {
-            box(village, trim, x + s * w * 0.24, y, z - end * d * 0.5, 1.36, 1.57, 0.095)
-            box(village, glass, x + s * w * 0.24, y, z - end * (d * 0.5 + 0.05), 1.17, 1.37, 0.04)
-            box(village, trim, x + s * w * 0.24, y, z - end * (d * 0.5 + 0.08), 0.05, 1.37, 0.03)
-          }
-          if (j || s === side)
-            for (let k = -1; k <= 1; k++) {
-              box(village, trim, x + s * w * 0.5, y, z + k * 2.3, 0.11, 1.46, 1.24)
-              box(village, glass, x + s * (w * 0.5 + 0.06), y, z + k * 2.3, 0.04, 1.28, 1.05)
-            }
+        for (const frac of [0.19, 0.52, 0.83]) {
+          if (sign === garageSide && !level && frac < 0.6) continue
+          const z = front - depth * frac
+          box(village, trim, sign * w, y, z, 0.13, 1.73, 1.42)
+          box(village, frac === 0.52 ? lit : glass, sign * (w + 0.082), y, z, 0.05, 1.53, 1.22)
+          box(village, trim, sign * (w + 0.12), y, z, 0.06, 0.064, 1.26)
+          box(village, trim, sign * (w + 0.12), y, z, 0.06, 1.57, 0.055)
+          box(village, trim, sign * (w + 0.1), y - 0.88, z, 0.21, 0.09, 1.59)
         }
-      for (const s of [-1, 1]) box(village, drive, x, 0.4, z + s * 7.64, 14, 0.8, 0.11)
+      }
+    }
+    if (garageSide) {
+      const gx = garageSide * (w + 2)
+      wing(siding, slate, gx, front - 3.9, 4, 7.5, 2.85, 0.49)
+
+      box(village, trim, gx, 1.17, front - 0.09, 3.32, 2.34, 0.13)
+      for (let i = 1; i <= 5; i++) box(village, drive, gx, 0.39 * i, front - 0.01, 3.28, 0.031, 0.044)
+      footprint(x + direction * gx, worldZ(front - 3.9), 4.1, 6)
+    }
+    landscape(village, lot, style, porch, glass, (dx, z) => gardens.push([x + direction * dx, worldZ(z)]))
+    const transform = new T.Matrix4().makeRotationY(opposite ? Math.PI : 0).setPosition(x, 0, origin)
+    for (const part of village.children.slice(start)) part.applyMatrix4(transform)
+  }
+  // Scored concrete walks, contrasting curb edge and a pair of entrance piers.
+  for (const side of [-1, 1]) {
+    const z = 20.9 + side * 4.77
+    for (let i = 0; i < 82; i++) {
+      const x = -54.5 + (i + 0.5) * 1.5
+      box(village, i % 4 === 0 ? '#c6bdaf' : '#d1caba', x, 0.027, z, 1.489, 0.054, 1.32)
+    }
+    box(village, trim, 7, 0.029, z - side * 0.72, 123, 0.058, 0.12)
+    for (const x of [-53.5, 67.5]) {
+      box(village, trim, x, 1.04, 20.9 + side * 3.64, 0.42, 2.08, 0.42)
+      box(village, trim, x, 2.11, 20.9 + side * 3.64, 0.54, 0.14, 0.54)
     }
   }
+  const lantern = shoreWalk(village, footprint)
+  boats(village, seaLevel)
+  // Plant the back boundaries in loose groups rather than a continuous screen.
+  const beds = seeded(882)
+  for (let x = -54; x < 66; x += 0.63) {
+    if (
+      (Math.abs(x) > 13 && Math.abs(x) < 22) ||
+      Math.abs(x - 60.7) < 4.4 ||
+      Math.abs(x) < 5.9 ||
+      Math.sin(x * 0.42) + beds() < 0.15
+    )
+      continue
+    gardens.push([x, -9.55 + beds() * 1.6])
+    gardens.push([x + 0.18, -10.29 + beds() * 0.76])
+  }
+  parkedCars(village, footprint, sky, profile, night)
   batch(village)
   // Realistic botanical hedges and foundation shrubs using real leaf sprays (not dot blobs).
   const leaves = map('branches')
@@ -158,7 +397,7 @@ export function estate(
         y + sz * (pb * 0.85 + 0.12 * pa),
         z + sz * (pa * 0.32 * dz + pb * dx),
       )
-      sUv.push((l%2)*.5+(pa+1)*.25,pb)
+      sUv.push((l % 2) * 0.5 + (pa + 1) * 0.25, pb)
       sCol.push(shadeVal, shadeVal * 1.03, shadeVal * 0.88)
     }
     sIdx.push(i, i + 1, i + 2, i + 2, i + 1, i + 3)
@@ -176,28 +415,41 @@ export function estate(
     alphaTest: 0.44,
   })
   wind(depth, time, 'leaf')
-  const hedgeCapacity = 540
+  const hedgeCapacity = gardens.length + 52
   const hedges = new T.InstancedMesh(shrubGeo, crown, hedgeCapacity)
   hedges.customDepthMaterial = depth
   const dummy = new T.Object3D()
   let count = 0
   const shape = seeded(485)
-  // Low hedges and garden shrubs along the lot boundaries
+  for (const [x, z] of gardens) {
+    const radius = 0.55 + shape() * 0.58
+    footprint(x, z, 0.87, 0.71)
+    dummy.position.set(x, radius * 0.4, z + shape() * 0.18)
+    dummy.scale.set(radius, radius * 0.89, radius)
+    dummy.rotation.set(0, shape() * Math.PI * 2, 0)
+    dummy.updateMatrix()
+    hedges.setMatrixAt(count, dummy.matrix)
+    hedges.setColorAt(
+      count++,
+      new T.Color(['#677d42', '#597349', '#879344', '#49674a'][Math.floor(shape() * 4)]).multiplyScalar(
+        0.78 + shape() * 0.48,
+      ),
+    )
+  }
+  // Keep planting inside each side yard, clear of the temporary site fence.
+  const garden = seeded(714)
   for (const side of [-1, 1]) {
-    for (let i = 0; i < 6; i++) {
-      for (let j = 0; j < 14; j++) {
-        const x = side * (5.7 + j * 0.93),
-          z = 20.3 + i * 18
-        footprint(x, z, 0.95, 0.72)
-        if (count >= hedgeCapacity) continue
-        const radius = 0.68 + shape() * 0.44
-        dummy.position.set(x, radius * 0.42, z + shape() * 0.35)
-        dummy.scale.set(radius, radius * 0.88, radius)
-        dummy.rotation.set(0, shape() * Math.PI * 2, 0)
-        dummy.updateMatrix()
-        hedges.setMatrixAt(count, dummy.matrix)
-        hedges.setColorAt(count++, new T.Color('#667e3e').multiplyScalar(0.74 + shape() * 0.36))
-      }
+    for (let i = 0; i < 26; i++) {
+      const x = side * (12.1 + garden() * 0.25)
+      const z = -4 + i * 0.73
+      const size = 0.74 + garden() * 0.42
+      footprint(x, z, size, size)
+      dummy.position.set(x, size * 0.38, z)
+      dummy.rotation.set(0, garden() * Math.PI * 2, 0)
+      dummy.scale.set(size, size * 0.87, size)
+      dummy.updateMatrix()
+      hedges.setMatrixAt(count, dummy.matrix)
+      hedges.setColorAt(count++, new T.Color('#60793e').multiplyScalar(0.8 + garden() * 0.35))
     }
   }
   hedges.count = count
@@ -233,12 +485,14 @@ export function estate(
     footprint,
     ao,
     update(p: number) {
+      lit.emissiveIntensity = 0.52 * smooth(0.61, 0.67, p)
+      lantern.emissiveIntensity = 2.2 * night.value
       const t = smooth(0.572, 0.618, p)
       border.visible = t > 0.01
       const s = 0.45 + 0.55 * t
       border.scale.set(1, s, 1)
       border.position.y = -0.32 * (1 - t)
-      hedges.visible = p < 0.166 || p > 0.94
+      hedges.visible = p < 0.745 || p > 0.91
     },
   }
 }
@@ -304,7 +558,7 @@ export function jobSite(scene: T.Scene) {
     const pair = group(lights)
     for (const sign of [-1, 1]) {
       const x = -4.38 + sign * 1.04,
-        z = 11.55 + i * 1.47
+        z = 11.15 + i * 0.72
       box(pair, '#302921', x, 0.165, z, 0.065, 0.33, 0.065)
       box(pair, bulbs, x, 0.345, z, 0.076, 0.062, 0.076)
     }
@@ -336,7 +590,7 @@ export function jobSite(scene: T.Scene) {
         const t = smooth(st, st + 0.014, p)
         if (t > 0.01) {
           for (const sign of [-1, 1]) {
-            pool.makeScale(t, 1, t).setPosition(-4.38 + sign * 1.04, 0.032, 11.55 + i * 1.47)
+            pool.makeScale(t, 1, t).setPosition(-4.38 + sign * 1.04, 0.032, 11.15 + i * 0.72)
             spill.setMatrixAt(spill.count++, pool)
           }
           spill.instanceMatrix.needsUpdate = true
