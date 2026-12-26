@@ -60,6 +60,7 @@ export function residence(
   profile: T.Texture,
   glassNormal: T.Texture,
   { localLights, bedside, lamps, pendant }: ReturnType<typeof houseLights>,
+  roomLighting?: T.Texture,
 ) {
   const get = (id: string) => root.getObjectByName(id)!
   const siding = get('siding'),
@@ -172,7 +173,7 @@ export function residence(
     garden = get('garden')
   const extras = group(rooms)
   planters(extras, compact)
-  const finish = finishes(redraw, sky, profile, compact, glassNormal)
+  const finish = finishes(redraw, sky, profile, compact, glassNormal, roomLighting)
   const loader = textures()
   const map = loader.load('./interior/rough_linen.webp', redraw)
   map.colorSpace = T.SRGBColorSpace
@@ -481,6 +482,7 @@ export function residence(
   const bare = new T.Color('#b1916e'),
     painted = new T.Color('#efdaae')
   return {
+    stages: [...phases].sort((a, b) => a[1] - b[1]).map(([obj]) => obj),
     finishesReady: finish.ready,
     dispose: finish.dispose,
     pendantShadow: pendant.shadow,

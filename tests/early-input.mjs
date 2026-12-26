@@ -17,12 +17,21 @@ try {
       await page.addInitScript(() =>
         Object.defineProperty(HTMLCanvasElement.prototype, 'transferControlToOffscreen', { value: undefined }),
       )
+    // Keep the preview active across the wheel and evaluation round trips.
+    // Otherwise a fast local load can start the first move before the assertion.
+    let release
+    const gate = new Promise((resolve) => { release = resolve })
+    await page.route('**/models/american-*.glb', async (route) => {
+      await gate
+      await route.continue()
+    })
     await page.goto(server.resolvedUrls.local[0], { waitUntil: 'domcontentloaded' })
     await page.waitForFunction(() => window.__villa && !window.__villa.getAudit().meshes)
     const previewImage = await page.locator('.canvas-host').evaluate((e) => getComputedStyle(e).backgroundImage)
     assert.match(previewImage, /opening-tall/)
     await page.mouse.wheel(0, 120)
     assert.equal(await page.evaluate(() => window.__villa.getProgress()), 0)
+    release()
     await page.waitForFunction(() => performance.getEntriesByName('villa-live').length > 0)
     await page.waitForFunction(() => Math.abs(window.__villa.getProgress() - 0.167) < 1e-9)
     await page.setViewportSize({ width: 844, height: 390 })

@@ -1,6 +1,50 @@
 # Strata Homes walkthrough performance
 
-## Current production build
+## Opening scene and continuous scrolling
+
+The preview is visible before the renderer can respond. Live time measures navigation to the first submitted interactive scene, including site preparation. House preparation continues after that point. The 60 FPS deadline is 16.67 ms per distinct pose. A Chrome display event can include a UI repaint, so display rate alone cannot establish a locked 60 FPS.
+
+### Changes
+
+- Start Draco and both reflection requests alongside model loading. Precompute the sky and room reflection mip levels with `node tools/bake-reflections.mjs` after changing either source panorama. These two 8-bit sRGB WebP atlases add about 1.1 MB to a cold download. If decoding fails, Three can filter the original maps at runtime.
+- Compile the site and exercise the first construction materials before attaching the house. Prepare the house in construction order, bounding concurrent compilation and texture uploads. After the opening move, continue in small batches even during sustained scroll input.
+- During travel, use simpler flower heads and leaf curves beyond 22 metres on desktop. Keep detailed shadow casters. Space shadow updates during planting and restore full detail when motion ends.
+- Keep the caption on a consistent compositing layer and let the scroll position control its opacity directly.
+
+### Measurement
+
+Tests use a local production build on a PC with an RTX 3050, Chrome CPU throttling at 4× and no network throttling. This setting does not simulate a slower GPU or guarantee equivalent throttling in workers. Compact uses a 390 × 844 viewport with DPR 2 on the same PC. Each full pass includes all 17 moves in each direction, plus the first wait after wheel input. Startup varies with CPU load and shader caches.
+
+| Run | First content (ms) | Live (ms) | Average FPS | Slowest move (FPS) | p99 (ms) | Worst (ms) | Over budget |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Previous desktop pass 2 | 620 | 4599 | 89.5 | 82.4 | 15.1 | 35.1 | 30 / 5424 |
+| Intermediate desktop, one pending compile during motion | 844 | 6972 | 89.2 | 76.8 | 16.6 | 62.7 | 54 / 5415 |
+| Intermediate compact, same queue | 132 | 4712 | 168.3 | 47.9 | 12.5 | 154.3 | 47 / 10105 |
+| Final desktop, progress-based queue | 816 | 6755 | 88.1 | 80.0 | 16.9 | 107.7 | 117 / 5353 |
+| Final desktop, isolated repeat | 584 | 2256 | 90.2 | 87.1 | 12.7 | 22.2 | 15 / 5457 |
+
+In the isolated repeat the longest frame gaps for opening, roof and planting were 16.4, 13.1 and 16.1 ms respectively. The final aerial move had the largest gap at 22.2 ms. Both final desktop passes used the same production build.
+
+At normal desktop speed the final build showed content at 528 ms and went live at 2169 ms. During a slower period, consecutive 4× startup checks measured 13252 ms for the previous build and 6284 ms for the intermediate build. These are individual local runs, not a prediction for a cold network download.
+
+In continuous 4× scrolling from live startup through entry, waiting exclusively for idle time caused a 3999 ms stall. Allowing one pending compile during motion still caused a 3293 ms stall. The final queue uses up to six outstanding requests during motion and nine during pauses. It starts work progressively between the approach and the wall reveal. In a run overlapping CPU tests the longest gap was 406 ms, with 83 of 1156 intervals late. A separate isolated run went live in 2176 ms, averaged 90 FPS and missed 4 of 1342 deadlines, with a longest gap of 18.4 ms. These measurements do not establish a locked 60 FPS.
+
+Before the last scheduling change, all 12 stationary image comparisons against commit `0d69c49` had a mean absolute difference below 0.026 on a 0–255 scale. The final desktop tour restored the configured maximum resolution at all 34 stops.
+
+### Reproduce on Windows
+
+```powershell
+npm.cmd run build
+$env:CPU_RATE = 4
+node tests/scroll-profile.mjs check dist 1 both
+node tests/yard-report.mjs review/check-pc0.json review/check-phone0.json
+node tests/early-interiors.mjs
+node tests/early-input.mjs
+```
+
+The continuous test sends a wheel event every 260 ms starting as soon as the scene goes live. It covers the approach through the first interior stop without the 235 ms dwell used by the full tour. Run the tests separately to avoid competing for GPU time.
+
+## Previous production build
 
 The target is a new camera pose every 16.67 ms or sooner. Each row covers 17 forward and 17 reverse moves on the same PC in Chrome. The test counts distinct camera poses entering the renderer. Display events can include UI changes, and a submitted pose can miss presentation. A stage averaging above 60 FPS can still stutter. The test includes the first wait after each wheel input. The first three time columns start at page navigation. Timing values are milliseconds.
 

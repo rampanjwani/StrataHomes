@@ -5,7 +5,7 @@ import * as T from 'three'
 // Use a single loop and skip the BRDF if the light contributes zero.
 // Directional and spot shadow code stays on Three's normal path.
 const prepared = new WeakSet<T.Material>()
-export function localLighting(scene: T.Scene) {
+export function localLighting(scene: T.Object3D) {
   const chunk = T.ShaderChunk.lights_fragment_begin
   const start = chunk.indexOf('#pragma unroll_loop_start')
   const end = chunk.indexOf('#pragma unroll_loop_end')

@@ -33,7 +33,7 @@ export const shadeTrees: [number, number, number][] = [
 ]
 const tau = 2 * Math.PI
 type Kind = 'sedge' | 'sage' | 'hydrangea'
-function specimen(kind: Kind, compact: boolean) {
+function specimen(kind: Kind, compact: boolean, distant = false) {
   const rng = seeded(kind === 'sage' ? 89 : kind === 'sedge' ? 29 : 142)
   const pts: number[] = [],
     rgb: number[] = [],
@@ -49,7 +49,7 @@ function specimen(kind: Kind, compact: boolean) {
     const tone = new T.Color(
       red ? '#a29c50' : kind === 'sedge' ? '#8c9f51' : kind === 'sage' ? '#71875a' : '#496432',
     )
-    const steps = compact ? 4 : 6
+    const steps = distant ? 2 : compact ? 4 : 6
     for (let i = 0; i <= steps; i++) {
       const t = i / steps
       const span = w * (kind === 'sedge' ? 1 - t : Math.pow(Math.sin(Math.PI * t), 0.7))
@@ -110,7 +110,7 @@ function specimen(kind: Kind, compact: boolean) {
       for (const t of [0, 1])
         for (const offset of [-0.005, 0.005]) vertex(x * t + offset, y * t, z * t + offset, stem, 0.8)
       ix.push(k, k + 1, k + 2, k + 1, k + 2, k + 3)
-      const n = kind === 'sage' ? 14 : compact ? 24 : 45
+      const n = distant ? (kind === 'sage' ? 6 : 12) : kind === 'sage' ? 14 : compact ? 24 : 45
       for (let i = 0; i < n; i++) {
         const t = i / n,
           angle = i * 2.4 + j
@@ -120,7 +120,7 @@ function specimen(kind: Kind, compact: boolean) {
           x + r * Math.cos(angle),
           y + t * (kind === 'sage' ? 0.19 : 0.117),
           z + r * Math.sin(angle),
-          kind === 'sage' ? 0.025 - 0.011 * t : 0.042,
+          (kind === 'sage' ? 0.025 - 0.011 * t : 0.042) * (distant ? 1.65 : 1),
           c,
         )
       }
@@ -197,6 +197,17 @@ export function landscapeLot(
       batch.setColorAt(i, new T.Color(colors[i % 4]).multiplyScalar(0.76 + 0.38 * random()))
     }
     root.add(batch)
+    // Share plant positions and colours with the lighter moving view.
+    // Only the detailed geometry casts shadows, including during travel.
+    if (!compact) {
+      const far = new T.InstancedMesh(specimen(kind, compact, true), mat, plants.length)
+      far.instanceMatrix = batch.instanceMatrix
+      far.instanceColor = batch.instanceColor
+      far.receiveShadow = true
+      batch.userData.canopy = 'near'
+      far.userData.canopy = 'far'
+      root.add(far)
+    }
   }
   for (const [x, z, s] of shadeTrees) footprint(x, z, s * 2.3, s * 2.3)
   return (p: number) => {

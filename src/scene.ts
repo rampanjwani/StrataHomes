@@ -1,5 +1,5 @@
 import { emptyAudit } from './initialAudit'
-import { asset } from './renderAssets'
+import { asset, prefiltered } from './renderAssets'
 import { batchRoomShadows, roomVisibility } from './roomVisibility'
 import { streetscape } from './streetscape'
 import { motionQuality } from './motionQuality'
@@ -79,10 +79,13 @@ export function mountVillaScene(
   const isConstrained = software || container.clientWidth <= 768 || (navigator.hardwareConcurrency || 8) <= 4
   const dracoLoader = new DRACOLoader()
   dracoLoader.setDecoderPath(asset('./draco/'))
+  dracoLoader.preload()
   const loader = new GLTFLoader()
   loader.setDRACOLoader(dracoLoader)
   const size = isConstrained ? 512 : 1024
   // Start requests before building the procedural terrain.
+  const skyMap = prefiltered('coast/sky')
+  const roomMap = prefiltered('interior/room-reflection')
   const models = ['american', 'modular', 'streetscape'].map((id) => ({
     id,
     loaded: loader.loadAsync(asset('./models/' + id + (id === 'streetscape' ? '' : '-' + size) + '.glb')),
@@ -213,8 +216,7 @@ export function mountVillaScene(
   scene.add(fixtures)
   const lighting = houseLights(fixtures, isConstrained)
   const anchor = new T.Group()
-  anchor.visible = false
-  scene.add(anchor)
+
   let selectRooms: ReturnType<typeof roomVisibility> | undefined
   let ready = false
   let disposed = false
@@ -237,10 +239,11 @@ export function mountVillaScene(
   let streetLights: ((dusk: number, p: number) => void) | undefined
   // Queue landscape programs with the final sky and lights while Draco
   // decodes the house. The second compile reuses these programs.
-  const preparePlot = site.ready.then(() => {
+  const preparePlot = Promise.all([site.ready, skyMap]).then(([, sky]) => {
+    if (sky && !disposed) scene.environment = sky
     if (disposed || software) return
     localLighting(scene)
-    renderer.compile(plot, camera, scene)
+    renderer.compile(scene, camera)
     performance.mark('villa-landscape')
   })
   Promise.all([
@@ -260,7 +263,18 @@ export function mountVillaScene(
     .then(async () => {
       if (disposed) return
       performance.mark('villa-models')
-      home = residence(anchor, isConstrained, invalidate, site.sky, site.profile, site.glassNormal, lighting)
+      const room = await roomMap
+      if (disposed) return
+      home = residence(
+        anchor,
+        isConstrained,
+        invalidate,
+        site.sky,
+        site.profile,
+        site.glassNormal,
+        lighting,
+        room,
+      )
       boundHouse(anchor)
       anchor.updateMatrix()
       anchor.matrixAutoUpdate = false
@@ -272,44 +286,26 @@ export function mountVillaScene(
       })
       partitionLandscape(plot, camera, [sun.shadow, home.pendantShadow])
       localLighting(scene)
+      localLighting(anchor)
       selectRooms = roomVisibility(anchor, isConstrained)
       batchRoomShadows(anchor)
-      anchor.visible = true
       lastShadow = -Infinity
       applyProgress(progress)
-      // Compile the remaining programs once the interior finishes are ready.
+      // Keep the house detached until the site and foundation are primed.
+      // Three's compile pass includes invisible descendants.
       performance.mark('villa-assemble')
       if (!software) {
-        // A missing reflection probe selects a different program. Compiling
-        // before its image resolves would recompile furniture during the tour.
-        await home.finishesReady
-        if (disposed) return
-        performance.mark('villa-textures')
         const compiling = renderer.compileAsync(scene, camera)
-        // Queue 2D texture uploads while parallel shader compilation runs.
         const uploaded = new Set<T.Texture>()
         scene.traverse((node) => {
-          if (!(node instanceof T.Mesh)) return
-          for (const material of [node.material].flat()) {
-            for (const t of Object.values(material)) {
-              if (
-                !(t instanceof T.Texture) ||
-                uploaded.has(t) ||
-                !t.image?.width ||
-                t.mapping !== T.UVMapping ||
-                t.isRenderTargetTexture
-              )
-                continue
-              uploaded.add(t)
-              renderer.initTexture(t)
-            }
-          }
+          if (node instanceof T.Mesh) uploadMaps(node, uploaded)
         })
         await compiling
       }
       if (disposed) return
       performance.mark('villa-compile')
-      if (!software && !moving && progress === 0) primeHouse()
+      if (!software && !moving && progress === 0) primeSite()
+      scene.add(anchor)
       ready = true
       invalidate()
       performance.mark('villa-prime')
@@ -320,6 +316,10 @@ export function mountVillaScene(
         materials: home.materials,
       }
       onLoaded?.(auditData)
+      if (!software) {
+        await home.finishesReady
+        if (!disposed) await prepareHouse([...home.stages, anchor])
+      }
     })
     .catch((err) => {
       if (!disposed) {
@@ -327,6 +327,64 @@ export function mountVillaScene(
         console.error('Could not assemble coastal residence', err)
       }
     })
+  function uploadMaps(mesh: T.Mesh, uploaded: Set<T.Texture>) {
+    for (const material of [mesh.material].flat()) {
+      for (const t of Object.values(material)) {
+        if (
+          !(t instanceof T.Texture) ||
+          uploaded.has(t) ||
+          !t.image?.width ||
+          t.mapping !== T.UVMapping ||
+          t.isRenderTargetTexture
+        )
+          continue
+        renderer.initTexture(t)
+        uploaded.add(t)
+      }
+    }
+  }
+
+  // Warm materials in reveal order. Limit both CPU time and pending GPU
+  // links, so the next wheel event doesn't sit behind an entire room.
+  async function prepareHouse(groups: T.Object3D[]) {
+    const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+    await pause(35)
+    if (disposed) return
+    const list: T.Mesh[] = []
+    const visited = new Set<T.Material | T.Material[]>()
+    for (const group of groups)
+      group.traverse((node) => {
+        if (node instanceof T.Mesh && !visited.has(node.material)) {
+          visited.add(node.material)
+          list.push(node)
+        }
+      })
+    const uploaded = new Set<T.Texture>()
+    const pending = new Set<Promise<unknown>>()
+    let start = performance.now()
+    for (const [index, mesh] of list.entries()) {
+      // Use pauses first. With uninterrupted input, spread the work across
+      // the approach so all materials are queued by the wall reveal.
+      const deadline = 0.12 + 0.29 * (index / list.length)
+      while (!disposed && moving && progress < deadline) await pause(12)
+      if (disposed) return
+      const job = renderer.compileAsync(mesh, camera, scene)
+      pending.add(job)
+      job.then(
+        () => pending.delete(job),
+        () => pending.delete(job),
+      )
+      uploadMaps(mesh, uploaded)
+      if (pending.size >= (moving ? 6 : 9)) await Promise.race(pending)
+      if (moving || performance.now() - start > 3) {
+        await pause(moving ? 10 : 1)
+        start = performance.now()
+      }
+    }
+    await Promise.all(pending)
+    if (!disposed) performance.mark('villa-house-ready')
+  }
+
   let progress = 0
   let lastSiteProgress = -1
   let testWallHidden = false
@@ -448,17 +506,17 @@ export function mountVillaScene(
     renderer.render(scene, camera)
   }
   // ANGLE can defer native pipeline creation and texture uploads until the
-  // first draw. Exercise the construction, envelope and room materials in
+  // first draw. Exercise excavation, concrete and framing materials in
   // a tiny scissor, then restore the real view before the browser presents.
-  function primeHouse() {
+  function primeSite() {
     const saved = progress
     renderer.setScissor(0, 0, 1, 1)
     renderer.setScissorTest(true)
     try {
       camera.userData.travelling = true
-      for (const pose of [0.085, 0.321, 0.377, 0.625, 0.81]) {
+      for (const pose of [0.085, 0.32, 0.377]) {
         applyProgress(pose)
-        renderer.shadowMap.needsUpdate = pose === 0.085 || pose === 0.625
+        renderer.shadowMap.needsUpdate = pose === 0.085
         home!.pendantShadow.autoUpdate = false
         home!.pendantShadow.needsUpdate = renderer.shadowMap.needsUpdate
         draw()
@@ -506,7 +564,11 @@ export function mountVillaScene(
     // Compare to the pose that actually cast it so no door change is lost.
     // The lights do not follow the camera. Limit depth passes during
     // assembly and planting, then render the precise final shadows at rest.
-    const interval = quality.deferShadows ? 72 : isConstrained && !software ? 50 : 30
+    const interval = quality.deferShadows
+      ? 72
+      : (isConstrained && !software) || (progress >= 0.59 && progress <= 0.71)
+        ? 50
+        : 30
     const refresh = !moving || now - lastShadow >= interval
     if (
       (refresh && progress !== shadowProgress && !stableInterior && !stableExterior) ||
@@ -599,12 +661,15 @@ export function mountVillaScene(
         observer?.disconnect()
         window.removeEventListener('resize', onResize)
       }
+      skyMap.then((t) => t?.dispose())
+      roomMap.then((t) => t?.dispose())
       site.dispose()
       earthwork.dispose()
       sun.shadow.dispose()
       lighting.pendant.shadow.dispose()
       home?.dispose()
 
+      if (!anchor.parent) release(anchor)
       release(scene)
       dracoLoader.dispose()
       if (submitted) gl.deleteSync(submitted)

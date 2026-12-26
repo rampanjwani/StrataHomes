@@ -42,7 +42,9 @@ export function texture(kind:'oak'|'stone'|'grass'|'soil'){
  if(kind==='oak')v-=14*Math.sin(y*.71+Math.sin(x*.025)*3)+rng()*12+(y%64<2?50:0)
  else if(kind==='grass'||kind==='soil')v-=rng()*48+10*Math.cos(x*.037)*Math.sin(y*.025)
  else if(y%128===0||x%256===0)v-=22
- data.data.set([v,v,v,255],i*4)
+ const j=i*4
+ data.data[j]=data.data[j+1]=data.data[j+2]=v
+ data.data[j+3]=255
  }
  ctx.putImageData(data,0,0)
  const map=new T.CanvasTexture(canvas);map.wrapS=map.wrapT=T.RepeatWrapping;map.repeat.set(kind==='oak'?2:4,kind==='grass'?5:3);map.anisotropy=4;return map

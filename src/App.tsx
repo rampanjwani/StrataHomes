@@ -62,8 +62,8 @@ export default function App() {
       const visibility = activeBeat.id === 'closing' && progress >= peak ? 1 : fade * fade * (3 - 2 * fade)
 
       if (caption.current) {
-        caption.current.style.opacity = String(visibility)
-        caption.current.style.transform = 'translateY(' + (1 - visibility) * 16 + 'px)'
+        // Keep the caption on the same composited layer through the first fade.
+        caption.current.style.opacity = String(Math.min(0.999, visibility))
         caption.current.dataset.betweenRooms = String(progress < textStart || progress > textEnd)
       }
       if (line.current) line.current.style.transform = 'scaleX(' + progress + ')'
@@ -203,7 +203,7 @@ export default function App() {
           )}
 
           {/* Active stage caption */}
-          <aside ref={caption} className={`caption-card align-${activeBeat.align ?? 'left'}`} aria-live="polite">
+          <aside style={{ opacity: 0.999 }} ref={caption} className={`caption-card align-${activeBeat.align ?? 'left'}`} aria-live="polite">
             <p className="caption-step">{activeBeat.stepLabel}</p>
             <h1>{activeBeat.title}</h1>
             <p className="caption-body">{activeBeat.body}</p>

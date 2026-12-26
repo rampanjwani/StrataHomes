@@ -10,6 +10,7 @@ export function finishes(
   profile: T.Texture,
   compact: boolean,
   glassNormal: T.Texture,
+  roomLighting?: T.Texture,
 ) {
   const manager = new T.LoadingManager()
   const ready = new Promise<void>((resolve) => { manager.onLoad = resolve })
@@ -79,7 +80,7 @@ export function finishes(
     const furnishing =
       /sofa_03|chair|table_01|Nightstand|Furniture wood|Flatweave|Washed linen|Old wood|Black wood/.test(m.name)
     if (probe && (wood || furnishing || /Marble|Kitchen_|Mirror|Aluminum|Doorknob|Bright metal/.test(m.name))) {
-      m.envMap = probe
+      m.envMap = roomLighting ?? probe
       m.envMapIntensity = wood ? 1.36 : 2.05
     }
     if (
